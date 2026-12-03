@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>列印暫存區｜新竹社會創新基地</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#333;background:#FBF7EF;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}.bg svg{width:100%;height:100%}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:2.2em 16px 3em}
+header{text-align:center;margin-bottom:1.2em}
+h1{font-size:clamp(1.5em,4vw,2em);margin:.2em 0;letter-spacing:.06em}
+.sub{color:#666;margin:0}
+.card{background:rgba(255,255,255,.97);border-radius:16px;padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:14px}
+.card h2{font-size:1.05em;margin:0 0 .8em;padding-left:.6em;border-left:5px solid var(--c,#0070BA)}
+label{display:block;font-size:.88em;color:#555;margin:.6em 0 .25em}
+input,select,textarea{font:inherit;width:100%;padding:.55em .75em;border-radius:10px;border:1px solid #d6cfc2;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#0070BA}
+textarea{min-height:4em;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1 1 160px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:0;padding:.55em 1.1em;font-weight:700}
+.pri{background:#EC5415;color:#fff}.pri:disabled{opacity:.5;cursor:default}
+.sec{background:#fff;border:2px solid #F9B72F;color:#333}
+.del{background:#fff;color:#b3261e;border:1px solid #e3b3ad}
+.msg{color:#c0392b;font-size:.92em;min-height:1.2em;margin:.6em 0 0}
+.muted{color:#888;font-size:.85em}
+footer{text-align:center;color:#888;font-size:.85em;margin-top:2em}
+footer a{color:#0070BA}
+.drop{display:block;border:2px dashed #e0c98f;border-radius:14px;padding:22px 12px;text-align:center;cursor:pointer;background:#fffdf7;color:#7a5600;margin:0}
+.drop.on{background:#fff5df;border-color:#EC5415}
+.drop b{display:block;font-size:1.05em;margin-bottom:4px}
+.f{border:1px solid #efe6d4;border-radius:12px;padding:10px 12px;margin-top:10px;background:#fff}
+.f .top{display:flex;gap:8px;align-items:center}
+.f .nm{flex:1;font-weight:700;word-break:break-all}
+.f .x{background:none;color:#b3261e;padding:.2em .5em;font-size:1.1em}
+.f .opts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.f .opts label{margin:0 0 .15em;font-size:.78em}
+.f .opts input,.f .opts select{padding:.4em .5em}
+@media (max-width:560px){.f .opts{grid-template-columns:repeat(2,1fr)}.f .opts .pg{grid-column:span 2}}
+.seg{display:flex;border:1px solid #d6cfc2;border-radius:10px;overflow:hidden}
+.seg button{flex:1;border-radius:0;background:#fff;color:#555;font-weight:500;padding:.4em .2em}
+.seg button.on{background:#0070BA;color:#fff}
+.done{text-align:center}
+.done .no{font-size:2.2em;font-weight:800;letter-spacing:.08em;color:#EC5415;margin:.2em 0}
+.steps{margin:.3em 0 0;padding-left:1.3em;color:#555;font-size:.92em;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#EC5415"/><stop offset="1" stop-color="#F9B72F" stop-opacity="0"/></linearGradient>
+<linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#0070BA" stop-opacity="0"/><stop offset=".6" stop-color="#0070BA"/></linearGradient>
+<radialGradient id="r1"><stop offset="0" stop-color="#F9B72F" stop-opacity=".35"/><stop offset="1" stop-color="#F9B72F" stop-opacity="0"/></radialGradient>
+<radialGradient id="r2"><stop offset="0" stop-color="#0070BA" stop-opacity=".18"/><stop offset="1" stop-color="#0070BA" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="180" cy="160" r="420" fill="url(#r1)"/>
+<circle cx="1450" cy="880" r="480" fill="url(#r2)"/>
+<path d="M-50 820 Q 500 640 1100 760" stroke="url(#g1)" stroke-width="34" fill="none" stroke-linecap="round" opacity=".85"/>
+<path d="M300 900 Q 900 760 1700 860" stroke="url(#g2)" stroke-width="34" fill="none" stroke-linecap="round" opacity=".85"/>
+<path d="M1100 120 Q 1350 60 1700 140" stroke="#F9B72F" stroke-width="14" fill="none" stroke-linecap="round" opacity=".5"/>
+</svg></div>
+
+<main>
+<header><h1>列印暫存區</h1><p class="sub">進駐團隊上傳要列印的檔案，基地工作人員幫你印</p></header>
+<div id="form-wrap">
+<div class="card" style="--c:#F9B72F"><h2>怎麼用</h2><ol class="steps"><li>填公司／團隊名稱，選好檔案和列印方式後送出</li><li>記下畫面上的<b>取件編號</b>，到服務台跟工作人員說編號取件</li><li>檔案上傳後 <b>2 天</b>會自動刪除，不會留在基地電腦</li></ol></div>
+<form id="fm" class="card" novalidate>
+<h2>聯絡資料</h2>
+<label for="company">公司／團隊名稱 *</label><input id="company" name="company" maxlength="60" autocomplete="organization" required>
+<div class="row"><div><label for="contact">聯絡人 *</label><input id="contact" name="contact" maxlength="30" autocomplete="name" required></div>
+<div><label for="phone">電話（選填）</label><input id="phone" name="phone" maxlength="30" inputmode="tel" autocomplete="tel"></div></div>
+<h2 style="margin-top:1.4em">檔案與列印方式</h2>
+<label class="drop" id="drop"><b>點這裡選擇檔案，或把檔案拖進來</b><span class="muted">PDF 最穩定；也收 Word、Excel、PowerPoint、圖片。一次最多 <span id="maxf">10</span> 個、合計 <span id="maxm">25</span> MB</span>
+<input type="file" id="pick" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.jpg,.jpeg,.png,.gif,.heic,.webp,.txt,.ai,.psd"></label>
+<div id="files"></div>
+<label for="note">備註（選填）</label><textarea id="note" name="note" maxlength="300" placeholder="例：裝訂、急件幾點前要、只印某幾頁…"></textarea>
+<p class="msg" id="msg"></p>
+<button type="submit" class="pri" id="send" style="width:100%;margin-top:.4em;padding:.8em">送出</button>
+</form>
+</div>
+<div id="ok" class="card done" hidden></div>
+<footer><a href="/vendor/">← 回進駐廠商專區</a><br>基地電話 03-5593142 分機 3529｜本頁僅供進駐團隊使用</footer>
+</main>
+<script src="/print/config.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+var MAXF=10,MAXMB=25,list=[];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function mb(n){return n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+" MB"}
+var OK=/\.(pdf|docx?|xlsx?|pptx?|odt|ods|odp|jpe?g|png|gif|heic|webp|txt|ai|psd)$/i;
+try{var s=JSON.parse(localStorage.getItem("print-me")||"{}");["company","contact","phone"].forEach(function(k){if(s[k])$(k).value=s[k]})}catch(e){}
+if(!window.PRINT_API){$("msg").textContent="列印暫存區還在設定中，暫時不能上傳，請直接聯絡服務台。";$("send").disabled=true}
+function add(fs){var err="";[].forEach.call(fs,function(f){
+  if(!OK.test(f.name)){err="「"+f.name+"」格式不支援，請轉成 PDF 再上傳";return}
+  if(list.length>=MAXF){err="一次最多 "+MAXF+" 個檔案";return}
+  list.push({file:f,copies:1,color:"黑白",sides:"單面",size:"A4",pages:""})});
+  $("msg").textContent=err;draw()}
+function seg(i,k,a,b){var v=list[i][k];return '<div class="seg" data-i="'+i+'" data-k="'+k+'"><button type="button"'+(v==a?' class="on"':'')+'>'+a+'</button><button type="button"'+(v==b?' class="on"':'')+'>'+b+'</button></div>'}
+function draw(){$("files").innerHTML=list.map(function(x,i){return '<div class="f"><div class="top"><span class="nm">'+esc(x.file.name)+' <span class="muted">'+mb(x.file.size)+'</span></span><button type="button" class="x" data-rm="'+i+'" aria-label="移除">✕</button></div>'+
+  '<div class="opts"><div><label>份數</label><input type="number" min="1" max="200" inputmode="numeric" value="'+x.copies+'" data-i="'+i+'" data-k="copies"></div>'+
+  '<div><label>顏色</label>'+seg(i,"color","黑白","彩色")+'</div><div><label>單雙面</label>'+seg(i,"sides","單面","雙面")+'</div><div><label>紙張</label>'+seg(i,"size","A4","A3")+'</div>'+
+  '<div class="pg"><label>頁數（選填）</label><input placeholder="全部" maxlength="40" value="'+esc(x.pages)+'" data-i="'+i+'" data-k="pages"></div></div></div>'}).join("")}
+$("pick").onchange=function(){add(this.files);this.value=""};
+var dr=$("drop");["dragenter","dragover"].forEach(function(t){dr.addEventListener(t,function(e){e.preventDefault();dr.classList.add("on")})});
+["dragleave","drop"].forEach(function(t){dr.addEventListener(t,function(e){e.preventDefault();dr.classList.remove("on")})});
+dr.addEventListener("drop",function(e){add(e.dataTransfer.files)});
+$("files").addEventListener("click",function(e){var t=e.target;
+  if(t.dataset.rm!=null){list.splice(+t.dataset.rm,1);draw();return}
+  var sg=t.parentNode;if(t.tagName=="BUTTON"&&sg.classList.contains("seg")){list[+sg.dataset.i][sg.dataset.k]=t.textContent;draw()}});
+$("files").addEventListener("input",function(e){var t=e.target;if(t.dataset.k)list[+t.dataset.i][t.dataset.k]=t.value});
+function b64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1]||"")};r.onerror=function(){no(new Error("讀不到檔案「"+f.name+"」"))};r.readAsDataURL(f)})}
+$("fm").onsubmit=function(e){e.preventDefault();var m=$("msg"),v={company:$("company").value.trim(),contact:$("contact").value.trim(),phone:$("phone").value.trim(),note:$("note").value.trim()};
+  if(!v.company){m.textContent="請填公司／團隊名稱";$("company").focus();return}
+  if(!v.contact){m.textContent="請填聯絡人";$("contact").focus();return}
+  if(!list.length){m.textContent="請選擇要列印的檔案";return}
+  var tot=list.reduce(function(s,x){return s+x.file.size},0);if(tot>MAXMB*1048576){m.textContent="檔案合計 "+mb(tot)+"，超過 "+MAXMB+" MB，請分次上傳或壓縮 PDF";return}
+  try{localStorage.setItem("print-me",JSON.stringify({company:v.company,contact:v.contact,phone:v.phone}))}catch(e){}
+  var b=$("send");b.disabled=true;m.style.color="#666";m.textContent="上傳中，檔案大的話要等一下，請不要關閉頁面…";
+  Promise.all(list.map(function(x){return b64(x.file).then(function(d){return{name:x.file.name,type:x.file.type,data:d,copies:x.copies,color:x.color,sides:x.sides,size:x.size,pages:x.pages}})}))
+  .then(function(files){v.action="upload";v.files=files;return fetch(PRINT_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(v)})})
+  .then(function(r){return r.json()},function(e){throw e.message?e:new Error("連不上伺服器，請稍後再試")})
+  .then(function(j){if(!j.ok)throw new Error(j.error||"上傳失敗");
+    var ex=new Date(j.expires);
+    $("form-wrap").hidden=true;var o=$("ok");o.hidden=false;window.scrollTo(0,0);
+    o.innerHTML='<p style="font-size:1.1em;margin:.2em 0">✅ 已送出 '+list.length+' 個檔案</p><p class="muted" style="margin:.6em 0 0">取件編號</p><div class="no">'+esc(j.no)+'</div><p>到服務台跟工作人員說這個編號就可以取件。<br><span class="muted">檔案會在 '+(ex.getMonth()+1)+'/'+ex.getDate()+' '+("0"+ex.getHours()).slice(-2)+':'+("0"+ex.getMinutes()).slice(-2)+' 自動刪除</span></p><button type="button" class="sec" onclick="location.reload()">再上傳一批</button>'})
+  .catch(function(e){b.disabled=false;m.style.color="";m.textContent=e.message||"上傳失敗，請稍後再試"})};
+if(window.PRINT_API)fetch(PRINT_API).then(function(r){return r.json()}).then(function(j){if(j.maxFiles){MAXF=j.maxFiles;MAXMB=j.maxMB;$("maxf").textContent=MAXF;$("maxm").textContent=MAXMB}}).catch(function(){});
+})();
+</script>
+</body>
+</html>
