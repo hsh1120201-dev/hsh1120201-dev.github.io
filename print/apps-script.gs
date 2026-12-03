@@ -17,7 +17,8 @@
 var KEEP_HOURS = 48;               // 檔案保留幾小時後自動刪除（2 天）
 var MAX_FILES = 10;                // 一次最多幾個檔案
 var MAX_TOTAL_MB = 25;             // 一次上傳總大小上限
-// 有新檔案時寄信通知誰（多人用逗號隔開）；留空＝寄給部署這支程式的帳號；填 'off' 不寄
+// 有新檔案時寄信通知誰：在工作人員列印頁「通知設定」就能改（存在指令碼屬性），這裡是還沒設定過時的預設
+// 留空＝寄給部署這支程式的帳號；填 'off' 不寄
 var NOTIFY_TO = '';
 // 基地後台 Apps Script（用來確認工作人員登入，跟班表、倉儲、零用金同一套登入）
 var BASE_API = 'https://script.google.com/macros/s/AKfycbzP12OyNfK9wudT0EH16D2Y1Sxhks1txlJdQh8pvRsNuBtgqJRxuFjSHxzmnUc35RK6/exec';
@@ -49,6 +50,8 @@ function doPost(e) {
     if (d.action == 'get') return out_(get_(d.id));
     if (d.action == 'mark') return out_(mark_(d.no, d.done, who));
     if (d.action == 'del') return out_(del_(d.no, d.id));
+    if (d.action == 'getNotify') return out_({ ok: true, notify: notifyCfg_(), owner: Session.getEffectiveUser().getEmail() });
+    if (d.action == 'saveNotify') return out_(saveNotify_(d, who));
     throw new Error('未知的動作');
   } catch (err) { return out_({ ok: false, error: err.message }); }
 }
@@ -97,10 +100,29 @@ function upload_(d) {
   return { ok: true, no: no, expires: at + KEEP_HOURS * 3600 * 1000 };
 }
 
+// 通知設定：{ on: true/false, to: 'a@x.com,b@y.com' }（to 空白＝寄給部署者）
+function notifyCfg_() {
+  var v = PropertiesService.getScriptProperties().getProperty('notify');
+  if (v) { try { return JSON.parse(v); } catch (e) {} }
+  return { on: NOTIFY_TO != 'off', to: NOTIFY_TO == 'off' ? '' : NOTIFY_TO };
+}
+function saveNotify_(d, who) {
+  var list = String(d.to || '').split(/[\s,，;；、]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  list.forEach(function (x) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) throw new Error('「' + x + '」不是正確的 Email'); });
+  if (list.length > 20) throw new Error('最多 20 個收件人');
+  var c = { on: !!d.on, to: list.join(','), by: who, at: Date.now() };
+  PropertiesService.getScriptProperties().setProperty('notify', JSON.stringify(c));
+  if (d.test && c.on) {
+    MailApp.sendEmail(c.to || Session.getEffectiveUser().getEmail(), '【列印暫存區】測試通知', '這是測試信。之後有廠商上傳檔案時，會寄通知到這個信箱。\n\n' + STAFF_URL);
+  }
+  return { ok: true, notify: c };
+}
+
 function notify_(no, company, contact, phone, note, names) {
-  if (NOTIFY_TO == 'off') return;
+  var c = notifyCfg_();
+  if (!c.on) return;
   try {
-    var to = NOTIFY_TO || Session.getEffectiveUser().getEmail();
+    var to = c.to || Session.getEffectiveUser().getEmail();
     if (!to) return;
     MailApp.sendEmail(to, '【列印暫存區】' + company + ' 上傳 ' + names.length + ' 個檔案（編號 ' + no + '）',
       '編號：' + no + '\n公司／團隊：' + company + '\n聯絡人：' + contact + (phone ? '\n電話：' + phone : '') + (note ? '\n備註：' + note : '') +

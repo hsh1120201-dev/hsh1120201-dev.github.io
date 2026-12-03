@@ -74,7 +74,7 @@ footer a{color:#0070BA}
 <header><h1>列印暫存區</h1><p class="sub">進駐團隊上傳的列印檔案・上傳 2 天後自動刪除</p></header>
 <div id="gate" class="card" hidden><p>請先登入（報名後台的 Google 帳號，或基地後台帳號密碼）</p><button type="button" class="pri" id="login">登入</button><p class="msg" id="gmsg"></p></div>
 <div id="app" hidden>
-<div class="bar"><div class="tabs" id="tabs"><button type="button" data-v="todo" class="on">待列印</button><button type="button" data-v="all">全部</button></div><span class="sp"></span><span class="muted" id="who"></span><button type="button" class="sec" id="reload">重新整理</button><button type="button" class="sec" id="logout">登出</button></div>
+<div class="bar"><div class="tabs" id="tabs"><button type="button" data-v="todo" class="on">待列印</button><button type="button" data-v="all">全部</button></div><span class="sp"></span><span class="muted" id="who"></span><button type="button" class="sec" id="bell">🔕 網頁提醒：關</button><button type="button" class="sec" id="ntf">📧 Email 通知</button><button type="button" class="sec" id="reload">重新整理</button><button type="button" class="sec" id="logout">登出</button></div>
 <p class="msg" id="msg"></p>
 <div id="list"><p class="empty">讀取中…</p></div>
 <p class="muted" style="text-align:center">廠商上傳頁：<a href="/vendor/print/" target="_blank" rel="noopener">/vendor/print/</a>（已放在進駐廠商專區）</p>
@@ -87,7 +87,7 @@ footer a{color:#0070BA}
 <script>
 (function(){
 "use strict";
-var items=[],keep=48,view="todo",timer=null;
+var items=[],keep=48,view="todo",timer=null,seen=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function mb(n){return n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+" MB"}
@@ -97,9 +97,18 @@ function api(a,d){d=d||{};d.action=a;d.token=Admin.token();
   .then(function(r){return r.json()},function(){throw new Error("連不上伺服器，請稍後再試")})
   .then(function(j){if(!j.ok){if(/登入/.test(j.error||"")){Admin.logout();gate()}throw new Error(j.error||"失敗")}return j})}
 function gate(){$("app").hidden=true;$("gate").hidden=false;clearInterval(timer)}
-function start(){$("gate").hidden=true;$("app").hidden=false;$("who").textContent=Admin.email();load();clearInterval(timer);timer=setInterval(function(){if(!document.hidden)load(true)},60000)}
+function start(){$("gate").hidden=true;$("app").hidden=false;$("who").textContent=Admin.email();load();clearInterval(timer);timer=setInterval(function(){if(bellOn||!document.hidden)load(true)},bellOn?30000:60000)}
 function load(quiet){if(!quiet)$("msg").textContent="";
-  return api("list").then(function(j){items=j.items.list;keep=j.items.keepHours||48;draw()}).catch(function(e){$("msg").textContent=e.message;if(!items.length)$("list").innerHTML=""})}
+  return api("list").then(function(j){items=j.items.list;keep=j.items.keepHours||48;alertNew();draw()}).catch(function(e){$("msg").textContent=e.message;if(!items.length)$("list").innerHTML=""})}
+/* 網頁提醒：這個頁面開著時（可以縮小放旁邊），有新上傳就跳出桌面通知＋叮咚聲 */
+var bellOn=false;try{bellOn=localStorage.getItem("print-bell")=="1"}catch(e){}
+function bellUI(){var b=$("bell");b.textContent=bellOn?"🔔 網頁提醒：開":"🔕 網頁提醒：關";b.className=bellOn?"pri":"sec"}
+function ding(){try{var C=window.AudioContext||window.webkitAudioContext,a=new C();[880,660].forEach(function(f,i){var o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);var t=a.currentTime+i*.25;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.start(t);o.stop(t+.6)})}catch(e){}}
+function alertNew(){var nos={};items.forEach(function(x){if(!x.done)nos[x.no]=x});
+  if(seen&&bellOn){var fresh=Object.keys(nos).filter(function(n){return !seen[n]});
+    if(fresh.length){ding();var h=nos[fresh[0]],body=fresh.map(function(n){return n+" "+nos[n].company}).join("、");
+      try{if(window.Notification&&Notification.permission=="granted"){var nt=new Notification("🖨️ 列印暫存區有新檔案",{body:body,tag:"print-"+fresh[0],requireInteraction:true});nt.onclick=function(){window.focus();nt.close()}}}catch(e){}}}
+  seen={};items.forEach(function(x){seen[x.no]=1})}
 function draw(){
   var g={},order=[];items.forEach(function(x){if(!g[x.no]){g[x.no]=[];order.push(x.no)}g[x.no].push(x)});
   var todo=order.filter(function(n){return !g[n][0].done}).length;
@@ -124,7 +133,19 @@ $("list").addEventListener("click",function(e){var b=e.target.closest("button");
   else if(d.rm){if(confirm("確定刪除編號 "+d.rm+" 的所有檔案？"))busy(b,api("del",{no:d.rm}).then(function(){return load()}))}
   else if(d.rmf){if(confirm("確定刪除這個檔案？"))busy(b,api("del",{id:d.rmf}).then(function(){return load()}))}});
 $("tabs").addEventListener("click",function(e){var v=e.target.dataset.v;if(!v)return;view=v;[].forEach.call(this.children,function(x){x.classList.toggle("on",x.dataset.v==v)});draw()});
+$("ntf").onclick=function(){var b=this;busy(b,api("getNotify").then(function(j){var c=j.notify||{};
+  Admin.form({title:"📧 Email 通知設定",ok:"儲存",fields:[
+    {k:"on",label:"有廠商上傳時寄 Email 通知",options:["寄通知","不寄"],value:c.on===false?"不寄":"寄通知"},
+    {k:"to",label:"收件人（多個用逗號或換行分開；留空＝寄給 "+(j.owner||"部署的帳號")+"）",type:"textarea",value:String(c.to||"").split(",").join("\n")},
+    {k:"test",label:"儲存後寄一封測試信",options:["不用","寄測試信"],value:"不用"}],
+    submit:function(v){return api("saveNotify",{on:v.on=="寄通知",to:v.to,test:v.test=="寄測試信"}).then(function(r){$("msg").style.color="#2e8b57";$("msg").textContent="通知設定已儲存"+(r.notify.on?"，寄給 "+(r.notify.to||j.owner||"部署的帳號"):"（目前不寄通知）");setTimeout(function(){$("msg").style.color="";$("msg").textContent=""},6000)})}})
+}).catch(function(e){if(/未知的動作/.test(e.message))throw new Error("後端還是舊版，請先照步驟更新 Apps Script 程式碼並重新部署");throw e}))};
 $("reload").onclick=function(){load()};
+bellUI();
+$("bell").onclick=function(){bellOn=!bellOn;try{localStorage.setItem("print-bell",bellOn?"1":"0")}catch(e){}bellUI();
+  if(bellOn){ding();if(window.Notification&&Notification.permission=="default")Notification.requestPermission().then(function(p){if(p=="denied"){$("msg").textContent="瀏覽器擋掉了桌面通知，只會有聲音提醒；可以在網址列左邊的鎖頭圖示改成允許"}});
+    else if(window.Notification&&Notification.permission=="denied")$("msg").textContent="瀏覽器擋掉了桌面通知，只會有聲音提醒；可以在網址列左邊的鎖頭圖示改成允許";
+    clearInterval(timer);timer=setInterval(function(){load(true)},30000)}};
 $("logout").onclick=function(){Admin.logout();gate()};
 $("login").onclick=function(){Admin.login(start)};
 if(!window.PRINT_API){$("gate").hidden=false;$("login").hidden=true;$("gmsg").textContent="還沒設定列印暫存區的 Apps Script 網址（print/config.js），請依 print/apps-script.gs 最上面的步驟部署。";return}
