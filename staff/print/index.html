@@ -74,7 +74,7 @@ footer a{color:#0070BA}
 <header><h1>列印暫存區</h1><p class="sub">進駐團隊上傳的列印檔案・上傳 2 天後自動刪除</p></header>
 <div id="gate" class="card" hidden><p>請先登入（報名後台的 Google 帳號，或基地後台帳號密碼）</p><button type="button" class="pri" id="login">登入</button><p class="msg" id="gmsg"></p></div>
 <div id="app" hidden>
-<div class="bar"><div class="tabs" id="tabs"><button type="button" data-v="todo" class="on">待列印</button><button type="button" data-v="all">全部</button></div><span class="sp"></span><span class="muted" id="who"></span><button type="button" class="sec" id="bell">🔕 網頁提醒：關</button><button type="button" class="sec" id="ntf">📧 Email 通知</button><button type="button" class="sec" id="reload">重新整理</button><button type="button" class="sec" id="logout">登出</button></div>
+<div class="bar"><div class="tabs" id="tabs"><button type="button" data-v="todo" class="on">待列印</button><button type="button" data-v="all">全部</button></div><span class="sp"></span><span class="muted" id="who"></span><button type="button" class="sec" id="bell">🔕 網頁提醒：關</button><button type="button" class="sec" id="reload">重新整理</button><button type="button" class="sec" id="logout">登出</button></div>
 <p class="msg" id="msg"></p>
 <div id="list"><p class="empty">讀取中…</p></div>
 <p class="muted" style="text-align:center">廠商上傳頁：<a href="/vendor/print/" target="_blank" rel="noopener">/vendor/print/</a>（已放在進駐廠商專區）</p>
@@ -133,7 +133,7 @@ $("list").addEventListener("click",function(e){var b=e.target.closest("button");
   else if(d.rm){if(confirm("確定刪除編號 "+d.rm+" 的所有檔案？"))busy(b,api("del",{no:d.rm}).then(function(){return load()}))}
   else if(d.rmf){if(confirm("確定刪除這個檔案？"))busy(b,api("del",{id:d.rmf}).then(function(){return load()}))}});
 $("tabs").addEventListener("click",function(e){var v=e.target.dataset.v;if(!v)return;view=v;[].forEach.call(this.children,function(x){x.classList.toggle("on",x.dataset.v==v)});draw()});
-$("ntf").onclick=function(){var b=this;busy(b,api("getNotify").then(function(j){var c=j.notify||{};
+if($("ntf"))$("ntf").onclick=function(){var b=this;busy(b,api("getNotify").then(function(j){var c=j.notify||{};
   Admin.form({title:"📧 Email 通知設定",ok:"儲存",fields:[
     {k:"on",label:"有廠商上傳時寄 Email 通知",options:["寄通知","不寄"],value:c.on===false?"不寄":"寄通知"},
     {k:"to",label:"收件人（多個用逗號或換行分開；留空＝寄給 "+(j.owner||"部署的帳號")+"）",type:"textarea",value:String(c.to||"").split(",").join("\n")},
