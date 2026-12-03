@@ -83,7 +83,7 @@ footer a{color:#0070BA}
 </form>
 </div>
 <div id="ok" class="card done" hidden></div>
-<footer><a href="/vendor/">← 回進駐廠商專區</a><br>基地電話 03-5593142 分機 3529｜本頁僅供進駐團隊使用</footer>
+<footer><a href="/vendor/">← 回進駐廠商專區</a><br>有問題請在團隊小群找我們｜本頁僅供進駐團隊使用</footer>
 </main>
 <script src="/print/config.js?v=2"></script>
 <script>
@@ -95,7 +95,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function mb(n){return n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+" MB"}
 var OK=/\.(pdf|docx?|xlsx?|pptx?|odt|ods|odp|jpe?g|png|gif|heic|webp|txt|ai|psd)$/i;
 try{var s=JSON.parse(localStorage.getItem("print-me")||"{}");["company","contact","phone"].forEach(function(k){if(s[k])$(k).value=s[k]})}catch(e){}
-if(!window.PRINT_API){$("msg").textContent="列印暫存區還在設定中，暫時不能上傳，請直接聯絡服務台。";$("send").disabled=true}
+if(!window.PRINT_API){$("msg").textContent="列印暫存區還在設定中，暫時不能上傳，請在團隊小群找我們。";$("send").disabled=true}
 function add(fs){var err="";[].forEach.call(fs,function(f){
   if(!OK.test(f.name)){err="「"+f.name+"」格式不支援，請轉成 PDF 再上傳";return}
   if(list.length>=MAXF){err="一次最多 "+MAXF+" 個檔案";return}
