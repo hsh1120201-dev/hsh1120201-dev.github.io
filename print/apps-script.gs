@@ -19,7 +19,7 @@ var MAX_FILES = 10;                // 一次最多幾個檔案
 var MAX_TOTAL_MB = 25;             // 一次上傳總大小上限
 // 有新檔案時寄信通知誰：在工作人員列印頁「通知設定」就能改（存在指令碼屬性），這裡是還沒設定過時的預設
 // 留空＝寄給部署這支程式的帳號；填 'off' 不寄
-var NOTIFY_TO = '';
+var NOTIFY_TO = 'off';
 // 基地後台 Apps Script（用來確認工作人員登入，跟班表、倉儲、零用金同一套登入）
 var BASE_API = 'https://script.google.com/macros/s/AKfycbzP12OyNfK9wudT0EH16D2Y1Sxhks1txlJdQh8pvRsNuBtgqJRxuFjSHxzmnUc35RK6/exec';
 var STAFF_URL = 'https://hsh1120201-dev.github.io/staff/print/';
