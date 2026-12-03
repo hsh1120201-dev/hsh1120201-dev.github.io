@@ -40,6 +40,7 @@ footer{text-align:center;color:#888;font-size:.85em;margin-top:2.5em}
 .ritem p{margin:4px 0 0;color:#666;font-size:.87em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ritem mark{background:#FDE7B4;color:inherit;border-radius:3px}
 body.searching main>section{display:none}
+.feat{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,#EC5415,#F9B72F);color:#fff;border-radius:16px;padding:16px 20px;text-decoration:none;box-shadow:0 4px 14px rgba(236,84,21,.25);margin:0 auto 1.2em;max-width:640px;transition:transform .15s}.feat:hover{transform:translateY(-2px)}.feat .ic{font-size:2em;line-height:1}.feat b{display:block;font-size:1.15em}.feat span{display:block;font-size:.88em;opacity:.95;margin-top:2px}.feat .go{margin-left:auto;font-size:1.4em}
 </style>
 </head>
 <body>
@@ -60,7 +61,8 @@ body.searching main>section{display:none}
 <header><h1>進駐廠商專區</h1><p class="sub">新竹社會創新基地・進駐團隊常用連結</p></header>
 <div class="search" role="search"><input id="q" type="search" placeholder="搜尋活動、公告、成果花絮、常用連結…" aria-label="站內搜尋" autocomplete="off"><button id="qx" type="button" aria-label="清除" hidden>✕</button></div>
 <div id="res" aria-live="polite"></div>
-<section><h2 style="--c:#0070BA">基地消息</h2><div class="grid"><a class="item" href="/board/"><b>進駐團隊公告欄</b><span>活動、課程消息與成果花絮</span></a><a class="item" href="/board/submit.html"><b>活動上架表單</b><span>團隊活動、課程、成果花絮，審核後上架公告欄</span></a><a class="item" href="/activity/"><b>活動報名</b><span>報名基地講座與工作坊</span></a><a class="item" href="/vendor/print/"><b>列印暫存區</b><span>上傳要列印的檔案，到服務台取件</span></a></div></section>
+<section><a class="feat" href="/vendor/print/"><span class="ic">🖨️</span><div><b>列印暫存區</b><span>上傳要列印的檔案，選份數、彩色、單雙面，到服務台取件</span></div><span class="go">›</span></a></section>
+<section><h2 style="--c:#0070BA">基地消息</h2><div class="grid"><a class="item" href="/board/"><b>進駐團隊公告欄</b><span>活動、課程消息與成果花絮</span></a><a class="item" href="/board/submit.html"><b>活動上架表單</b><span>團隊活動、課程、成果花絮，審核後上架公告欄</span></a><a class="item" href="/activity/"><b>活動報名</b><span>報名基地講座與工作坊</span></a></div></section>
 <section><h2 style="--c:#EC5415">意見回饋</h2><div class="grid"><a class="item" href="https://docs.google.com/forms/d/e/1FAIpQLScaXr4F0QR0A-KGe8OSkfuj42kgWBfYEam1XUkiTRqIBmj4uQ/viewform" target="_blank" rel="noopener"><b>進駐團隊意見箱</b><span>空間、設備、服務的建議</span></a><a class="item" href="https://docs.google.com/forms/d/e/1FAIpQLScrMShGvC0ex5igQXjCpkhZ9pznWdEHXjDQ9VGPujIZ1LgDUw/viewform" target="_blank" rel="noopener"><b>系統使用意見調查</b><span>網站使用建議</span></a></div></section>
 <section><h2 style="--c:#F9B72F">聯絡基地</h2><div class="grid"><a class="item" href="https://hys.hsinchu.gov.tw/startupHub" target="_blank" rel="noopener"><b>新竹社會創新基地官網</b></a><a class="item" href="https://line.me/R/ti/p/@991xengs" target="_blank" rel="noopener"><b>LINE 官方帳號</b></a><a class="item" href="https://www.youtube.com/@hhsihub" target="_blank" rel="noopener"><b>YouTube 頻道</b></a></div></section>
 <footer>基地電話 03-5593142 分機 3529｜本頁僅供進駐團隊使用</footer>
@@ -78,7 +80,7 @@ body.searching main>section{display:none}
   var COLOR={"活動":"#0070BA","成果花絮":"#c0661c","團隊活動":"#2e8b57","公告":"#EC5415","參訪":"#8e44ad","課程":"#0e7c86","常用連結":"#777"};
   var ST={open:"報名中",feedback:"回饋中",closed:"已結束"};
   /* 本頁的常用連結也一起搜 */
-  var links=[].map.call(document.querySelectorAll("main .item"),function(a){return{kind:"常用連結",title:a.querySelector("b").textContent,text:(a.querySelector("span")||{}).textContent||"",href:a.getAttribute("href"),ext:a.target==="_blank"}});
+  var links=[].map.call(document.querySelectorAll("main .item,main .feat"),function(a){return{kind:"常用連結",title:a.querySelector("b").textContent,text:(a.querySelector("div span")||a.querySelector("span")||{}).textContent||"",href:a.getAttribute("href"),ext:a.target==="_blank"}});
   function load(){
     if(data||loading)return loading;
     loading=fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"board"})})
