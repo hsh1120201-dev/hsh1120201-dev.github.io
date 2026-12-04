@@ -85,10 +85,11 @@ function get(sheet){return fetch("https://docs.google.com/spreadsheets/d/"+SHEET
 function n(x){var v=parseFloat(String(x).replace(/[^\d.\-]/g,""));return isNaN(v)?0:v}
 
 function parseInv(rows){
-  var items=[],cat="";
+  var items=[],cat="",seq={};
   rows.forEach(function(r){
     if(/^\d+$/.test(r[1]||"")&&r[2]){
-      var it={row:r._row,cat:cat,no:r[1],name:r[2],unit:r[3],stock:n(r[4]),use:n(r[5]),total:n(r[6]),where:r[7]||"",note:r[8]||"",min:(r[9]||"").trim(),flags:[]};
+      seq[cat]=(seq[cat]||0)+1;
+      var it={row:r._row,cat:cat,no:r[1],seq:seq[cat],name:r[2],unit:r[3],stock:n(r[4]),use:n(r[5]),total:n(r[6]),where:r[7]||"",note:r[8]||"",min:(r[9]||"").trim(),flags:[]};
       var th=it.note.match(/剩\s*(\d+)\s*\S?\s*時/);it.lim=it.min!==""&&!isNaN(parseFloat(it.min))?parseFloat(it.min):(/採購/.test(it.note)&&th?+th[1]:null);
       if(it.lim>0&&it.stock<=it.lim)it.flags.push(["buy",it.stock<=0?"已用完・要採購":"到最低量・要採購"]);
       if(!it.where||/^\?|？|待確認/.test(it.where)||/找不到|不知道在哪/.test(it.note)||r[0]=="?")it.flags.push(["where","位置待確認"]);
@@ -113,7 +114,7 @@ function renderInv(){
   var groups=[],gm={};shown.forEach(function(i){if(!gm[i.cat]){gm[i.cat]=[];groups.push(i.cat)}gm[i.cat].push(i)});
   var edit=Admin.on()&&!!data.inv[0]&&!!data.inv[0].row;
   $("list").innerHTML=groups.map(function(g){return '<h2>'+esc(g||"未分類")+'（'+gm[g].length+'）'+(edit?' <button class="adm-edit" data-addcat="'+esc(g)+'">＋新增品項</button>':'')+'</h2><table><thead><tr><th>No.</th><th>品項</th><th class="num">庫存</th><th class="num">使用中</th><th class="num">總數</th><th class="num">最低量</th><th>位置</th><th>備註</th></tr></thead><tbody>'+gm[g].map(function(i){
-    return '<tr><td class="no">'+esc(i.no)+'</td><td class="name">'+esc(i.name)+(edit&&i.row?' <button class="adm-edit" data-inv="'+items.indexOf(i)+'">編輯</button>':'')+'<br>'+i.flags.map(function(x){return '<span class="tag '+x[0]+'">'+x[1]+'</span>'}).join("")+'</td><td class="num" data-k="庫存">'+i.stock+' '+esc(i.unit)+'</td><td class="num" data-k="使用中">'+i.use+'</td><td class="num" data-k="總數">'+i.total+'</td><td data-k="位置">'+esc(i.where||"—")+'</td><td class="note"'+(i.note?' data-k="備註"':'')+'>'+esc(i.note)+'</td></tr>'}).join("")+'</tbody></table>'}).join("");
+    return '<tr><td class="no">'+i.seq+'</td><td class="name">'+esc(i.name)+(edit&&i.row?' <button class="adm-edit" data-inv="'+items.indexOf(i)+'">編輯</button>':'')+'<br>'+i.flags.map(function(x){return '<span class="tag '+x[0]+'">'+x[1]+'</span>'}).join("")+'</td><td class="num" data-k="庫存">'+i.stock+' '+esc(i.unit)+'</td><td class="num" data-k="使用中">'+i.use+'</td><td class="num" data-k="總數">'+i.total+'</td><td class="num"'+(i.lim!=null?' data-k="最低量">'+i.lim:'>')+'</td><td data-k="位置">'+esc(i.where||"—")+'</td><td class="note"'+(i.note?' data-k="備註"':'')+'>'+esc(i.note)+'</td></tr>'}).join("")+'</tbody></table>'}).join("");
 }
 function renderKey(){
   var keys=data.key,q=$("q").value.trim().toLowerCase(),f=$("flag").checked;
