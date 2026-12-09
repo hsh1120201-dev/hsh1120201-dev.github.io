@@ -241,6 +241,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .zoom{position:fixed;inset:0;z-index:20;background:rgba(20,24,48,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center;cursor:zoom-out}.zoom img{max-width:100%;max-height:78vh;border-radius:8px}.zoom p{margin-top:10px;font-size:14px;line-height:1.6}
 .mine{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.mine span{font-size:12px;padding:4px 10px;border-radius:999px;background:#eef0f8;color:var(--navy)}
 .rules ol{padding-left:20px;margin-top:6px;font-size:13px;line-height:1.7;color:#4b5578}.phtask{background:#f6f1ff;border-color:#ddd2f3}
+.glog{margin:10px 0;padding:12px 14px;border-radius:14px;background:#eef3ff;border:1px solid #cfd9f5}.glog b{color:var(--navy)}.glog .gbtn{margin-top:8px;min-height:44px}.gwho{margin:8px 0}
 </style>
 
 <script>
@@ -528,49 +529,87 @@ let PHS=null;
 const okImg=u=>typeof u==='string'&&/^https:\/\/(drive\.google\.com|lh3\.googleusercontent\.com)\//.test(u);
 async function iput(k,v){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('voice','readwrite');t.objectStore('voice').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function iget(k){const d=await idbOpen();return new Promise((res,rej)=>{const q=d.transaction('voice').objectStore('voice').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
-async function apiPhotos(){const u=API();if(!u)return null;try{const r=await fetch(`${u}?action=photos&pid=${encodeURIComponent(st.id)}`);const j=await r.json();if(j&&j.ok&&j.phase&&Array.isArray(j.rows)){j.rows=j.rows.filter(x=>x&&okImg(x.img));PHS=j;if(Array.isArray(j.voted)){st.pv=j.voted.map(String).slice(0,50);save()}return j}}catch(e){}return null}
+
+/* ---- Google 登入（投稿、投票用） ---- */
+let GU=null;
+try{const g=JSON.parse(localStorage.getItem('tungzai-g')||'null');if(g&&g.exp*1000>Date.now()+120e3)GU=g}catch(e){}
+const gOK=()=>!!(GU&&GU.exp*1000>Date.now()+60e3);
+function jwtBody(t){try{const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch(e){return null}}
+let gsiP=null;
+function gsi(){if(gsiP)return gsiP;gsiP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>window.google&&google.accounts?res(google):rej(new Error('gsi'));s.onerror=()=>{gsiP=null;rej(new Error('gsi'))};document.head.appendChild(s)});return gsiP}
+function gOut(){GU=null;try{localStorage.removeItem('tungzai-g')}catch(e){}try{if(window.google&&google.accounts)google.accounts.id.disableAutoSelect()}catch(e){}}
+function inApp(){const u=navigator.userAgent;return /\bLine\//i.test(u)?'line':/FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(u)?'fb':''}
+async function gBox(box,why,onDone){
+ if(!box)return;
+ if(gOK()){box.innerHTML=`<p class="sub gwho">已用 ${esc(GU.email)} 登入・<a href="#" class="glo">換帳號</a></p>`;box.querySelector('.glo').onclick=e=>{e.preventDefault();gOut();if(onDone)onDone();else gBox(box,why)};return}
+ const id=PHS&&PHS.phase&&PHS.phase.gcid;
+ if(!id){box.innerHTML='<p class="ok">主辦單位還沒設定 Google 登入，暫時不能投稿和投票。</p>';return}
+ const ia=inApp();
+ if(ia){const ext=location.href.replace(/[?#].*$/,'')+'?openExternalBrowser=1'+location.hash;box.innerHTML=`<div class="glog"><b>${why}要先登入 Google</b><p class="sub">${ia==='line'?'LINE 裡面不能登入 Google，請改用手機的瀏覽器開啟。':'這個 App 裡面不能登入 Google。請點右上角「⋯」，選「用瀏覽器開啟」。'}</p>${ia==='line'?`<div class="row"><a class="btn" href="${esc(ext)}">用瀏覽器開啟</a></div>`:''}</div>`;return}
+ box.innerHTML=`<div class="glog"><b>${why}要先登入 Google</b><p class="sub">每個 Google 帳號的票數固定，防止灌票。只會用到你的 Email 來確認身分和通知得獎，不會公開；照片上顯示的還是你的旅人名稱。</p><div class="gbtn"></div></div>`;
+ try{const g=await gsi();
+  g.accounts.id.initialize({client_id:id,auto_select:true,cancel_on_tap_outside:true,callback:r=>{const b=jwtBody(r.credential);if(!b||!b.email)return;GU={tok:r.credential,exp:b.exp,email:b.email,sub:b.sub};try{localStorage.setItem('tungzai-g',JSON.stringify(GU))}catch(e){}toast('Google 登入成功');if(onDone)onDone()}});
+  g.accounts.id.renderButton(box.querySelector('.gbtn'),{theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:'zh-TW'});
+ }catch(e){box.querySelector('.gbtn').innerHTML='<p class="ok">Google 登入載入失敗，請確認網路後重新打開這個畫面。</p>'}
+}
+async function apiCall(type,data){const u=API();if(!u)return null;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type,pid:st.id,name:st.name,tok:gOK()?GU.tok:'',...data})});const j=await r.json();if(j&&j.error==='login'&&gOK())gOut();return j}catch(e){return null}}
+async function apiPhotos(){
+ const u=API();if(!u)return null;let j=null;
+ if(gOK())j=await apiCall('photos',{});
+ if(!j||!j.ok){try{const r=await fetch(`${u}?action=photos&pid=${encodeURIComponent(st.id)}`);j=await r.json()}catch(e){j=null}}
+ if(j&&j.ok&&j.phase&&Array.isArray(j.rows)){j.rows=j.rows.filter(x=>x&&okImg(x.img));PHS=j;st.pv=Array.isArray(j.voted)?j.voted.map(String).slice(0,50):[];save();return j}
+ return null;
+}
+const PERR={closed:'現在不是開放的時間',login:'Google 登入過期了，請重新登入','no votes left':'你的票都投完了','own photo':'不能投給自己的照片','need checkin':'先到任一個打卡點打卡，才能投票','no photo':'這張照片已經下架了','daily limit':'今天投稿太多次了，明天再來','size':'照片太大或太小，換一張試試','not jpeg':'照片格式不對，換一張試試','no client':'主辦單位還沒設定 Google 登入'};
+const perr=j=>!j?'連不上主辦單位的後台，請確認網路後再試一次':PERR[j.error]||'出了點問題，請再試一次';
+
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const mk=(max,q)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};const out={big:mk(1600,.82),small:mk(360,.72)};URL.revokeObjectURL(u);res(out)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 function rulesHTML(){const ph=PHS&&PHS.phase,lim=ph?ph.lim:3;return `<details class="qr rules"><summary>攝影賽活動辦法（草案）</summary><ol>
 <li>題目：8 個賞桐打卡點各有一個攝影題目。在該點打卡後，就能投稿該點的照片。</li>
-<li>投稿：每人每個點 1 張，可以重新投稿，新的會取代舊的（舊照片的票數不保留）。照片經主辦單位審核通過後公開。</li>
+<li>登入：投稿和投票都要用 Google 帳號登入，一個帳號算一個人。</li>
+<li>投稿：每個帳號每個點 1 張，可以重新投稿，新的會取代舊的（舊照片的票數不保留）。照片經主辦單位審核通過後公開。</li>
 <li>不予刊登：非本人拍攝、非現場拍攝、入鏡者未同意、含不當內容或侵害他人權利的照片。</li>
-<li>投票：桐花季結束後開放票選，每人 ${lim} 票，同一張照片只能投 1 票，不能投給自己${ph&&!ph.need?'':'，需要至少在一個打卡點打過卡'}。</li>
+<li>投票：桐花季結束後開放票選，每個帳號 ${lim} 票，同一張照片只能投 1 票，不能投給自己${ph&&!ph.need?'':'，需要至少在一個打卡點打過卡'}。</li>
 <li>評選與獎項：得獎名單由主辦單位依得票數與評審結果決定並公告，獎項內容另行公告。發現灌票等不當行為時，主辦單位可以取消資格。</li>
 <li>授權：作者保留著作權，同意主辦單位將照片無償、非專屬用於桐花祭相關的展示與宣傳，使用時標示旅人名稱。</li>
-<li>個人資料：Email 只用來通知得獎，不會公開，活動結束後刪除。照片上傳前會自動移除拍攝地點等檔案資訊。</li></ol></details>`}
-function photoCardHTML(){const n=Object.keys(st.photos).length;return `<div class="glass card" id="phcard" style="margin-top:14px"><h3>桐花攝影賽</h3><p class="sub">每個打卡點都有一個攝影題目。打卡後拍一張照片投稿，桐花季結束時開放大家票選，最美的照片有獎。</p><p class="sub">你已投稿 ${n} / ${SP.length} 個點</p><div class="row"><button class="btn" id="phgo">看照片・投票</button></div></div>`}
+<li>個人資料：Google 帳號的 Email 只用來確認身分、防止重複投票和通知得獎，不會公開，活動結束後刪除。照片上傳前會自動移除拍攝地點等檔案資訊。</li></ol></details>`}
+function photoCardHTML(){const n=Object.keys(st.photos).length;return `<div class="glass card" id="phcard" style="margin-top:14px"><h3>桐花攝影賽</h3><p class="sub">每個打卡點都有一個攝影題目。打卡後拍一張照片投稿，桐花季結束時開放大家票選，最美的照片有獎。投稿和投票要登入 Google。</p><p class="sub">你已投稿 ${n} / ${SP.length} 個點</p><div class="row"><button class="btn" id="phgo">看照片・投票</button></div></div>`}
 function zoom(src,cap){const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.innerHTML=`<img src="${esc(src)}" alt="${esc(cap)}"><p>${esc(cap)}</p><p class="sub" style="color:#c9cff0">點一下關閉</p>`;z.onclick=()=>z.remove();document.body.appendChild(z)}
+
 function photoUp(i){
- const s=SP[i],had=st.photos[i];let data=null,thumb=null,closed=!!(PHS&&PHS.phase&&!PHS.phase.up);
+ const s=SP[i],had=st.photos[i],live=!!API();let data=null,thumb=null,closed=!!(PHS&&PHS.phase&&!PHS.phase.up);
  const m=openModal(`<span class="sub">第 ${i+1} 站・${s.n}・攝影任務</span><h2>${s.pt}</h2><p class="sub">${s.pd}</p>
+ ${live?'<div id="glog"><p class="sub">讀取中…</p></div>':''}
  <div class="phbox" id="phb"><span>還沒選照片</span></div>
  <div class="row"><label class="btn" for="phf">拍照或選照片</label><input type="file" id="phf" accept="image/*" hidden></div>
  <label class="fld">照片說明（選填，最多 30 字）<input id="phc" maxlength="30" placeholder="例：茶還沒涼，花已經落滿桌"></label>
- <label class="fld">聯絡 Email（得獎時通知你，不會公開）<input id="phe" type="email" autocomplete="email" maxlength="80" value="${esc(st.email||'')}" placeholder="name@example.com"></label>
  <label class="chk"><input type="checkbox" id="phk"><span>照片是我本人在現場拍的，照片裡的人都同意入鏡；我同意主辦單位把照片用在桐花祭的展示和宣傳（會標示我的旅人名稱），也讀過下面的活動辦法。</span></label>
  <div class="row"><button class="btn gold" id="phs" disabled>投稿</button><span class="ok" id="pho">${had?'你在這裡投稿過了，再投一次會取代上一張（舊照片的票數不保留）':''}</span></div>
- ${API()?'':'<p class="sub">示範版：照片只存在你的手機，不會上傳。放到網站版就會送進主辦單位的後台。</p>'}
+ ${live?'':'<p class="sub">示範版：照片只存在你的手機，不會上傳，也不用登入。放到網站版就會送進主辦單位的後台。</p>'}
  ${rulesHTML()}`);
- const q=x=>m.querySelector(x),chk=()=>{q('#phs').disabled=closed||!(data&&q('#phk').checked&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q('#phe').value.trim()))},shut=()=>{closed=true;q('#pho').textContent='投稿已經截止，謝謝參與！可以到「桐花攝影賽」看照片、投票。';chk()};
- if(closed)shut();else if(API())apiPhotos().then(j=>{if(j&&!j.phase.up)shut()});
+ const q=x=>m.querySelector(x),chk=()=>{q('#phs').disabled=closed||!data||!q('#phk').checked||(live&&!gOK())},shut=()=>{closed=true;q('#pho').textContent='投稿已經截止，謝謝參與！可以到「桐花攝影賽」看照片、投票。';chk()};
+ const lg=()=>gBox(q('#glog'),'投稿',()=>{lg();chk()});
+ if(closed)shut();
+ if(live)apiPhotos().then(j=>{if(!m.isConnected)return;if(j&&!j.phase.up)shut();lg()});
  q('#phf').onchange=async()=>{const f=q('#phf').files&&q('#phf').files[0];if(!f)return;q('#pho').textContent='處理照片中…';try{const o=await shrink(f);data=o.big;thumb=o.small;q('#phb').innerHTML=`<img src="${thumb}" alt="照片預覽">`;q('#pho').textContent=closed?'投稿已經截止':''}catch(e){data=null;q('#pho').textContent='這個檔案讀不出來，換一張試試'}chk()};
- q('#phe').addEventListener('input',chk);q('#phk').addEventListener('change',chk);
+ q('#phk').addEventListener('change',chk);
  q('#phs').onclick=async()=>{
   if(q('#phs').disabled)return;q('#phs').disabled=true;
-  const id='p'+Date.now().toString(36)+rid(),cap=q('#phc').value.trim().slice(0,30),email=q('#phe').value.trim().slice(0,80),first=!had;
-  st.email=email;const set=()=>{st.photos[i]={id,t:Date.now(),cap};if(first){st.bag+=5;bagUI()}save();snow();if(view==='walk')walkView()};
+  const id='p'+Date.now().toString(36)+rid(),cap=q('#phc').value.trim().slice(0,30),first=!had;
+  const set=()=>{st.photos[i]={id,t:Date.now(),cap};if(first){st.bag+=5;bagUI()}save();snow();if(view==='walk')walkView()};
   try{await iput('p'+i,thumb)}catch(e){}
-  if(!API()){set();q('#pho').textContent=`投稿成功（示範版）${first?'，送你桐花 +5':''}`;return}
+  if(!live){set();q('#pho').textContent=`投稿成功（示範版）${first?'，送你桐花 +5':''}`;return}
+  if(!gOK()){q('#pho').textContent='請先登入 Google';lg();return}
   q('#pho').textContent='上傳中…請不要關掉這個畫面';
-  try{await fetch(API(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'photo',pid:st.id,name:st.name,id,si:i+1,cap,email,img:data})})}catch(e){q('#pho').textContent='上傳失敗，請確認網路後再按一次投稿';q('#phs').disabled=false;return}
-  q('#pho').textContent='已送出，確認中…';
-  for(const w of [1200,5000]){await new Promise(r=>setTimeout(r,w));const j=await apiPhotos();if(j&&Array.isArray(j.mine)&&j.mine.some(x=>x.id===id)){set();q('#pho').textContent=`投稿成功！${j.phase.review===false?'照片已經公開了':'工作人員審核後就會公開'}${first?'，送你桐花 +5':''}`;return}}
-  q('#pho').textContent='已送出，但還沒確認收到。等一下到「桐花攝影賽」看「你的投稿」有沒有這張，沒有的話再投一次。';q('#phs').disabled=false;
+  const j=await apiCall('photo',{id,si:i+1,cap,img:data});
+  if(j&&j.ok){set();q('#pho').textContent=`投稿成功！${PHS&&PHS.phase.review===false?'照片已經公開了':'工作人員審核後就會公開'}${first?'，送你桐花 +5':''}`;return}
+  q('#pho').textContent=perr(j);if(j&&j.error==='login')lg();if(j&&j.error==='closed')shut();else chk();
  };
 }
+
 async function photoGallery(){
  let flt=-1,draw=()=>{};
- const m=openModal(`<span class="sub">桐你講 花開有聲</span><h2>桐花攝影賽</h2><p class="sub" id="gph">讀取照片中…</p><div class="mine" id="gmy"></div><div class="seg" id="gsg"></div><div class="phg" id="phg"></div><div id="gex"></div>${rulesHTML()}`);
+ const m=openModal(`<span class="sub">桐你講 花開有聲</span><h2>桐花攝影賽</h2><p class="sub" id="gph">讀取照片中…</p><div id="glog"></div><div class="mine" id="gmy"></div><div class="seg" id="gsg"></div><div class="phg" id="phg"></div><div id="gex"></div>${rulesHTML()}`);
  const q=x=>m.querySelector(x),SL={'待審':'審核中','通過':'已公開','不通過':'沒通過審核'};
  q('#gsg').innerHTML=[['-1','全部'],...SP.map((s,i)=>[String(i),s.n])].map(([v,t])=>`<button data-f="${v}" class="${v==='-1'?'on':''}">${t}</button>`).join('');
  q('#gsg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=+b.dataset.f;q('#gsg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
@@ -578,26 +617,29 @@ async function photoGallery(){
   const ks=Object.keys(st.photos).map(Number).sort((a,b)=>a-b);
   q('#gph').textContent=ks.length?'示範版：這裡只看得到你自己的投稿。放到網站版後，會顯示大家通過審核的照片，桐花季結束時開放票選。':'示範版：還沒有投稿。到任一打卡點打卡後，按「拍照投稿」。';q('#gsg').hidden=true;
   const it=[];for(const i of ks){let t=null;try{t=await iget('p'+i)}catch(e){}if(t)it.push(`<figure class="phi"><button class="pim" data-zl="${i}"><img src="${t}" alt="${esc(st.photos[i].cap||SP[i].n)}"></button><figcaption><b>${SP[i].n}</b>${st.photos[i].cap?`<span>${esc(st.photos[i].cap)}</span>`:''}<small>${esc(st.name)}</small></figcaption></figure>`)}
-  q('#phg').innerHTML=it.join('');q('#phg').onclick=async e=>{const b=e.target.closest('[data-zl]');if(b)zoom(b.querySelector('img').src,b.querySelector('img').alt)};return;
+  q('#phg').innerHTML=it.join('');q('#phg').onclick=e=>{const b=e.target.closest('[data-zl]');if(b)zoom(b.querySelector('img').src,b.querySelector('img').alt)};return;
  }
- const j=await apiPhotos();if(!m.isConnected)return;
- if(!j){q('#gph').textContent='讀不到照片，請確認網路後再試一次。';return}
+ const load=async()=>{const j=await apiPhotos();if(!m.isConnected)return;if(!j){q('#gph').textContent='讀不到照片，請確認網路後再試一次。';return}if(PHS.phase.vote||gOK())gBox(q('#glog'),'投票',load);else q('#glog').innerHTML='';draw()};
  draw=()=>{
   const ph=PHS.phase,mine=new Set((PHS.mine||[]).map(x=>x.id)),left=Math.max(0,ph.lim-st.pv.length);
-  q('#gph').textContent=ph.res?'票選結果出爐！依得票數排列，得獎名單以主辦單位公告為準。':ph.vote?(PHS.can===false?'投票進行中。先到任一個賞桐點打卡，就能投票。':`投票進行中：每人 ${ph.lim} 票，你還有 ${left} 票。同一張只能投一次，不能投給自己。`):ph.up?`投稿進行中，已公開 ${PHS.rows.length} 張。桐花季結束後開放票選。`:'投稿已經截止，票選就快開始了。';
+  q('#gph').textContent=ph.res?'票選結果出爐！依得票數排列，得獎名單以主辦單位公告為準。':ph.vote?(!gOK()?`投票進行中：每個 Google 帳號 ${ph.lim} 票，登入後就能投。`:PHS.can===false?'投票進行中。先到任一個賞桐點打卡，就能投票。':`投票進行中：每人 ${ph.lim} 票，你還有 ${left} 票。同一張只能投一次，不能投給自己。`):ph.up?`投稿進行中，已公開 ${PHS.rows.length} 張。桐花季結束後開放票選。`:'投稿已經截止，票選就快開始了。';
   q('#gmy').innerHTML=(PHS.mine||[]).filter(x=>SL[x.st]).map(x=>`<span>你的投稿・${esc((SP[x.si-1]||{n:''}).n)}・${SL[x.st]}</span>`).join('');
   const rows=PHS.rows.filter(r=>flt<0||r.si===flt+1);
   q('#phg').innerHTML=rows.map((r,k)=>`<figure class="phi"><button class="pim" data-z="${esc(r.id)}"><img loading="lazy" src="${esc(r.img)}" alt="${esc(r.cap||r.sn)}"></button>${ph.res&&k<3?`<span class="rkb">${flt<0?'':'本站'}第 ${k+1} 名</span>`:''}<figcaption><b>${esc(r.sn)}</b>${r.cap?`<span>${esc(r.cap)}</span>`:''}<small>${esc(r.n)}${mine.has(r.id)?'（你）':''}</small></figcaption>${ph.res?`<span class="vc">♥ ${Number(r.v)||0}</span>`:ph.vote&&!mine.has(r.id)?`<button class="hv${st.pv.includes(r.id)?' on':''}" data-v="${esc(r.id)}" aria-label="投給這張" aria-pressed="${st.pv.includes(r.id)}">${st.pv.includes(r.id)?'♥':'♡'}</button>`:''}</figure>`).join('');
   q('#gex').innerHTML=rows.length?'':`<p class="sub" style="text-align:center;margin:14px 0">${flt<0?'還沒有公開的照片。到任一打卡點打卡後，就能當第一個投稿的人。':'這個點還沒有公開的照片。'}</p>`;
  };
- q('#phg').onclick=e=>{
+ let busy=false;
+ q('#phg').onclick=async e=>{
   const z=e.target.closest('[data-z]');if(z){const r=PHS.rows.find(x=>x.id===z.dataset.z);if(r)zoom(r.img.replace(/sz=w\d+/,'sz=w1600'),`${r.sn}${r.cap?'・'+r.cap:''}・${r.n}`);return}
-  const b=e.target.closest('[data-v]');if(!b)return;const id=b.dataset.v,ph=PHS.phase;
-  if(!ph.vote||ph.res)return;if(PHS.can===false){toast('先到任一個打卡點打卡，才能投票');return}
+  const b=e.target.closest('[data-v]');if(!b||busy)return;const id=b.dataset.v,ph=PHS.phase;
+  if(!ph.vote||ph.res)return;if(!gOK()){toast('先登入 Google 才能投票');q('#glog').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(PHS.can===false){toast('先到任一個打卡點打卡，才能投票');return}
   if(st.pv.includes(id)){toast('這張已經投過了');return}if(st.pv.length>=ph.lim){toast(`${ph.lim} 票都投完了，謝謝你！`);return}
-  st.pv.push(id);save();apiPost('vote',{id});draw();toast(`投票成功！還有 ${Math.max(0,ph.lim-st.pv.length)} 票`);
+  busy=true;b.disabled=true;const j=await apiCall('vote',{id});busy=false;
+  if(j&&j.ok){if(!st.pv.includes(id))st.pv.push(id);save();draw();toast(`投票成功！還有 ${Math.max(0,ph.lim-st.pv.length)} 票`)}
+  else{toast(perr(j));if(j&&j.error==='login')gBox(q('#glog'),'投票',load);b.disabled=false}
  };
- draw();
+ load();
 }
 
 /* ================= catch ================= */
