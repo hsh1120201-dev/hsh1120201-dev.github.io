@@ -244,6 +244,9 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .glog{margin:10px 0;padding:12px 14px;border-radius:14px;background:#eef3ff;border:1px solid #cfd9f5}.glog b{color:var(--navy)}.glog .gbtn{margin-top:8px;min-height:44px}.gwho{margin:8px 0}
 .lmap{position:absolute;inset:0;z-index:0;background:#e6e9f5}.lmap .leaflet-tile-pane{filter:saturate(.7) hue-rotate(-8deg) brightness(1.04)}.lmap .leaflet-control-attribution{font-size:9px;line-height:1.4;background:rgba(255,255,255,.75);margin:0 8px 62px 0;border-radius:6px}.lmap .leaflet-control-attribution a{color:#5f6886}
 .mapbtn{position:absolute;left:10px;bottom:62px;min-height:40px;padding:6px 14px;font-size:14px;background:rgba(255,255,255,.92)}
+.mseg{margin:12px 0 8px;justify-content:center}.mseg button{min-width:118px}
+.tall{position:absolute;inset:0;z-index:3;display:none;background:#e9ecf8}.map.all .tall{display:block}.tall svg{width:100%;height:100%;display:block}.tnote{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:#5f6886}
+.map.all .hud,.map.all .ctl,.map.all .mapbtn,.map.all .arrive{display:none}
 </style>
 
 <script>
@@ -502,7 +505,7 @@ function eggsUI(){
  el.querySelectorAll('.ready').forEach(b=>b.onclick=()=>hatch(b.dataset.e));
 }
 function walkView(){
- $('view').innerHTML=`<div class="fadein"><div class="season glass"><b>桐花季現場限定</b><span>雪白版精靈只在打卡站出現，要親自完成現場任務才遇得到；金色精靈也只在打卡站出沒。</span></div><div class="map" id="map">
+ $('view').innerHTML=`<div class="fadein"><div class="season glass"><b>桐花季現場限定</b><span>雪白版精靈只在打卡站出現，要親自完成現場任務才遇得到；金色精靈也只在打卡站出沒。</span></div><div class="seg mseg" id="mseg"><button data-mv="near" class="${st.mv!=='all'?'on':''}">我在哪裡</button><button data-mv="all" class="${st.mv==='all'?'on':''}">打卡點分布</button></div><div class="map${st.mv==='all'?' all':''}" id="map">
   <div id="lmap" class="lmap" hidden></div>
   <svg viewBox="-120 -200 240 320" id="wsvg" aria-label="散步地圖">
    <defs><linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd3f0"/><stop offset="1" stop-color="#eeeaf7"/></linearGradient></defs>
@@ -514,6 +517,7 @@ function walkView(){
   </svg>
   <div class="hud"><span class="chip" id="hd1"></span><span class="chip" id="hd2"></span><span class="chip" id="hd3" hidden></span>${teamOn()?`<span class="chip team">揪團加成中・${esc(st.team.name)}</span>`:''}</div>
   <button class="btn gold arrive" id="arrive" hidden></button>
+  <div class="tall" id="tall">${distSVG()}<p class="tnote">${gpsLL?'':'開 GPS 或「真實地圖」後，會標出你在哪裡。'}點打卡點可以看介紹</p></div>
   ${realOK()?`<button class="btn ghost mapbtn" id="real" aria-pressed="${!!st.real}">${st.real?'換回插畫地圖':'看我在哪・真實地圖'}</button>`:''}
   <div class="ctl"><button class="btn${walking==='demo'?' gold':''}" id="demo">${walking==='demo'?'停下來休息':'示範散步'}</button><button class="btn ghost" id="gps">${walking==='gps'?'停止 GPS':'用 GPS 真的走'}</button></div>
  </div>
@@ -522,6 +526,7 @@ function walkView(){
  ${sitesHTML()}${photoCardHTML()}</div>`;
  if(LM){try{LM.remove()}catch(e){}LM=null}
  lastRender=null;updMap();if(st.real&&realOK())realInit();
+ $('mseg').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;st.mv=b.dataset.mv;save();$('map').classList.toggle('all',st.mv==='all');$('mseg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(st.mv==='all'){$('tall').innerHTML=$('tall').innerHTML.replace(/<svg[\s\S]*<\/svg>/,distSVG());bindSites()}else realSync()};
  $('demo').onclick=toggleDemo;$('gps').onclick=toggleGps;bindSites();if($('real'))$('real').onclick=toggleReal;
  $('wsvg').addEventListener('click',e=>{const sg=e.target.closest('[data-s]');if(sg){checkin(+sg.dataset.s);return}const g=e.target.closest('[data-w]');if(!g)return;const w=st.wild.find(x=>x.id===g.dataset.w);if(!w)return;const d=Math.hypot(w.x-st.pos.x,w.y-st.pos.y);if(d>60){toast(`再走近一點，還差 ${Math.round(d-60)} 公尺`);return}encounter(w)});
 }
@@ -530,19 +535,23 @@ function walkView(){
 /* ================= 8 賞桐打卡點 ================= */
 const LON0=120.38,LON1=121.36,LAT0=24.84,LAT1=23.44,SX=lo=>(lo-LON0)/(LON1-LON0)*400,SY=la=>(LAT0-la)/(LAT0-LAT1)*600;
 const LSIDE=[-1,1,1,1,1],LDY=[9,0,-9,0,0];
-function sitesHTML(){
- const n=st.visited.length;
- return `<div class="glass card" id="sites"><h3>${SP.length} 個免門票賞桐打卡點</h3><p class="sub">已打卡 ${n} / ${SP.length}。到現場掃 QR 碼或開 GPS 走到附近就能打卡，每個點都有現場任務、雪白版精靈和一句客語。</p>
- <div class="tmap"><svg viewBox="0 0 400 600" role="img" aria-label="賞桐打卡點分布圖"><defs><linearGradient id="tsea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9c6ec"/><stop offset=".4" stop-color="#dfe5f6"/><stop offset="1" stop-color="#f1eef8"/></linearGradient></defs>
-  <rect width="400" height="600" fill="url(#tsea)"/>
-  <path d="M300,0 C330,120 360,200 350,320 S380,520 400,600 L400,0Z" fill="#fff" opacity=".55"/>
+function distSVG(){
+ const me=gpsLL&&gpsLL.la<LAT0&&gpsLL.la>LAT1&&gpsLL.lo>LON0-.05&&gpsLL.lo<LON1?{x:SX(gpsLL.lo),y:SY(gpsLL.la)}:null;
+ return `<svg viewBox="-25 0 450 600" role="img" aria-label="賞桐打卡點分布圖"><defs><linearGradient id="tsea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9c6ec"/><stop offset=".4" stop-color="#dfe5f6"/><stop offset="1" stop-color="#f1eef8"/></linearGradient></defs>
+  <rect x="-25" width="450" height="600" fill="url(#tsea)"/>
+  <path d="M300,0 C330,120 360,200 350,320 S380,520 400,600 L425,600 L425,0Z" fill="#fff" opacity=".55"/>
   ${[0,14,28].map(d=>`<path d="M${310+d},0 C${340+d},120 ${370+d},200 ${360+d},320 S${390+d},520 ${410+d},600" fill="none" stroke="#b9c2ea" stroke-width="1" opacity=".7"/>`).join('')}
   <text x="16" y="300" font-size="13" fill="#5f6886" font-family="'Noto Serif TC',serif" letter-spacing="4" writing-mode="tb">臺灣海峽</text>
   <text x="372" y="230" font-size="12" fill="#7f88b8" font-family="'Noto Serif TC',serif" letter-spacing="4" writing-mode="tb">中央山脈</text>
   <g transform="translate(372,40)"><path d="M0,-14 L6,4 L0,0 L-6,4Z" fill="#34406b"/><text y="18" text-anchor="middle" font-size="11" fill="#34406b">北</text></g>
   <g transform="translate(60,70) scale(.32)" opacity=".85">${kvInner('tmk',10)}</g>
   ${SP.map((s,i)=>{const x=SX(s.lo),y=SY(s.la)+(LDY[i]||0),v=st.visited.includes(i),sd=LSIDE[i];return `<g data-si="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="#fff" opacity=".001"/>${v?`<circle cx="${x}" cy="${y}" r="11" fill="#f2c443" stroke="#fff" stroke-width="2"/><use href="#mf" transform="translate(${x},${y}) scale(.9)"/>`:`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#34406b" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#34406b" font-family="'Noto Serif TC',serif">${i+1}</text>`}<text x="${x+sd*15}" y="${y+4}" text-anchor="${sd>0?'start':'end'}" font-size="12" fill="#2e3858" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="'Noto Serif TC',serif">${s.n}</text></g>`}).join('')}
- </svg></div>
+ </svg>`.replace('</svg>',`${me?`<g transform="translate(${me.x},${me.y})"><circle r="16" fill="#f2c443" opacity=".35" class="pulse"/>${st.me?`<use href="#sp-${st.me}" x="-14" y="-24" width="28" height="26"/>`:'<circle r="6" fill="#34406b"/>'}<text y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#2e3858" stroke="#fff" stroke-width="3" paint-order="stroke">你在這裡</text></g>`:''}</svg>`);
+}
+function sitesHTML(){
+ const n=st.visited.length;
+ return `<div class="glass card" id="sites"><h3>${SP.length} 個免門票賞桐打卡點</h3><p class="sub">已打卡 ${n} / ${SP.length}。到現場掃 QR 碼或開 GPS 走到附近就能打卡，每個點都有現場任務、雪白版精靈和一句客語。地圖上方切到「打卡點分布」可以看位置。</p>
+
  <div class="sts">${SP.map((s,i)=>{const v=st.visited.includes(i);return `<div class="stn${v?' done':''}"><div class="no">${i+1}</div><div class="sinfo"><h3>${s.n}</h3><p>${s.c}・${s.t}</p><p>${s.f}</p><p>站上精靈：${P[s.k].n}${st.tasks.includes(i)?'・任務完成':''}</p><p>攝影題目：${s.pt}${st.photos[i]?'・已投稿':''}</p></div><div class="sbtn"><a class="btn ghost" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a><button class="btn${v?' ghost':''}" data-ci="${i}">${v?'再看一次':'打卡（示範）'}</button></div></div>`}).join('')}</div>
  <p class="sub" style="margin-top:8px">「打卡（示範）」是簡報展示用；正式版建議只開放現場掃 QR 碼或 GPS 打卡。</p>
  <details class="qr" id="qrd"><summary>工作人員用：${SP.length} 個打卡點的 QR Code</summary><p>把 QR 碼印出來貼在各點，民眾用手機相機掃描會打開遊戲並自動打卡。</p><div class="qrg" id="qrg"></div></details></div>`;
@@ -550,7 +559,7 @@ function sitesHTML(){
 function bindSites(){
  const box=$('sites');if(!box)return;
  box.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>checkin(+b.dataset.ci));const pg=$('phgo');if(pg)pg.onclick=photoGallery;
- box.querySelectorAll('[data-si]').forEach(g2=>g2.addEventListener('click',()=>{const el=box.querySelectorAll('.stn')[+g2.dataset.si];if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}}));
+ document.querySelectorAll('#tall [data-si]').forEach(g2=>g2.addEventListener('click',()=>{const el=box.querySelectorAll('.stn')[+g2.dataset.si];if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}}));
  $('qrd').addEventListener('toggle',()=>{
   if(!$('qrd').open||$('qrg').childElementCount)return;
   $('qrg').innerHTML=SP.map((s,i)=>`<div class="qrc"><div class="code" id="qr${i}"></div><b>第 ${i+1} 站・${s.n}</b><code>${BASE}#spot-${i+1}</code></div>`).join('');
