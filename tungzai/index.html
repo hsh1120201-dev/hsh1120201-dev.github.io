@@ -247,6 +247,8 @@ const P={
   hint:'「仔」的 ii 是客語特有的音，嘴型像念國語「資」；「細」拉高收尾。',know:'新竹、苗栗客庄的東方美人茶，茶菁被小綠葉蟬叮咬後帶出蜜香，又叫「膨風茶」。'}
 };
 const KEYS=['L','H','S','N','G','T'];
+/* 客語快問快答題庫：[客語, 拼音（四縣）, 意思, 同義群組]。拼音待客語老師校對；後台試算表「客語題庫」有資料時會以試算表為準 */
+let QB=[["承蒙你", "siinˇ mungˇ ngiˇ", "謝謝你", "thx"], ["恁仔細", "anˋ ziiˋ se", "謝謝，你真細心", "thx"], ["打幫", "daˋ bongˊ", "託福、多虧", "thx"], ["食飽吂", "siid bauˋ mangˇ", "吃飽了沒？", ""], ["恁早", "anˋ zoˋ", "早安（這麼早）", ""], ["慢慢行", "man man hangˇ", "慢慢走、路上小心", "bye"], ["再會", "zai fi", "再見", "bye"], ["來去尞", "loiˇ hi liau", "走，出去玩吧", "play"], ["歡迎來尞", "fonˊ ngiangˇ loiˇ liau", "歡迎來玩", "play"], ["正來尞", "zang loiˇ liau", "下次再來玩", "play"], ["搞尞", "gauˋ liau", "玩耍", "play"], ["恁靚", "anˋ jiangˊ", "好漂亮", ""], ["好食", "hoˋ siid", "好吃", ""], ["毋使細義", "mˇ siiˋ se ngi", "不用客氣", ""], ["對毋住", "dui mˇ cu", "對不起", ""], ["做麼个", "zo maˋ ge", "做什麼？", ""], ["仰般", "ngiongˋ banˊ", "怎麼辦、怎麼樣", ""], ["幾多錢", "giˋ doˊ qienˇ", "多少錢？", ""], ["盡好", "qin hoˋ", "很好", ""], ["恁多", "anˋ doˊ", "這麼多", ""], ["恁熱", "anˋ ngiad", "好熱", ""], ["天光日", "tienˊ gongˊ ngid", "明天", "day"], ["今晡日", "gimˊ buˊ ngid", "今天", "day"], ["暗晡夜", "am buˊ ia", "今天晚上", "day"], ["臨暗", "limˇ am", "傍晚", "day"], ["頭擺", "teuˇ baiˋ", "以前、從前", "day"], ["這下", "liaˋ ha", "現在", "day"], ["落水", "log suiˋ", "下雨", ""], ["日頭", "ngid teuˇ", "太陽", ""], ["月光", "ngiad gongˊ", "月亮", ""], ["寒天", "honˇ tienˊ", "冬天", ""], ["熱天", "ngiad tienˊ", "夏天", ""], ["屋下", "vugˋ kaˊ", "家裡", ""], ["阿姆", "aˊ meˊ", "媽媽", ""], ["阿爸", "aˊ baˊ", "爸爸", ""], ["阿婆", "aˊ poˇ", "奶奶（祖母）", ""], ["阿公", "aˊ gungˊ", "爺爺（祖父）", ""], ["細人仔", "se nginˇ eˋ", "小孩子", ""], ["老弟", "loˋ tai", "弟弟", ""], ["阿姊", "aˊ ziˋ", "姊姊", ""], ["先生", "sinˊ sangˊ", "老師", ""], ["頭家", "teuˇ gaˊ", "老闆", ""], ["學堂", "hog tongˇ", "學校", ""], ["打嘴鼓", "daˋ zoi guˋ", "聊天", ""], ["睡目", "soi mugˋ", "睡覺", ""], ["洗身", "seˋ siinˊ", "洗澡", ""], ["食朝", "siid zeuˊ", "吃早餐", ""], ["食晝", "siid zu", "吃午餐", ""], ["食夜", "siid ia", "吃晚餐", ""], ["行路", "hangˇ lu", "走路", ""], ["歇睏", "hiedˋ kun", "休息", ""], ["毋知", "mˇ diˊ", "不知道", ""], ["做得", "zo dedˋ", "可以", ""], ["毋做得", "mˇ zo dedˋ", "不可以", ""], ["肚屎枵", "duˋ siiˋ iauˊ", "肚子餓", ""], ["嘴燥", "zoi zauˊ", "口渴", ""], ["硬頸", "ngang giangˋ", "固執、有骨氣", ""], ["膨風", "pong fungˊ", "吹牛、說大話", ""], ["發病", "fadˋ piang", "生病", ""]];
 const MEAN={L:'吃飽了沒？',H:'好漂亮！',S:'慢慢走、路上小心',N:'謝謝你、承蒙照顧',G:'走，出去玩吧！',T:'謝謝，你真細心'},THX=['N','T'];
 const TN={'11':'低平','24':'低升','31':'中降','55':'高平','5':'短促高','2':'短促低'};
 const SP=[
@@ -829,12 +831,17 @@ function gCatch(){
 /* ================= online party (each on own phone) ================= */
 const NG=[
  {id:'snow',t:'搶接五月雪',p:'2–8 人・各用自己的手機・競賽',d:'每個人的螢幕同時落下一模一樣的桐花，30 秒內看誰點到最多，金色桐花一朵 5 分。',k:'G',site:4},
- {id:'quiz',t:'客語快問快答',p:'2–8 人・各用自己的手機・競賽',d:'精靈說一句客語，搶答它的意思，答得越快分數越高，6 題定勝負。',k:'N',site:null},
+ {id:'quiz',t:'客語快問快答',p:'2–8 人・各用自己的手機・競賽',d:'從 50 多句客語題庫隨機抽 8 題，搶答它的意思，答得越快分數越高，答對一半才算達標。',k:'N',site:null},
  {id:'grind',t:'同心擂茶',p:'2–8 人・各用自己的手機・合作',d:'大家同時在自己的手機上畫圈磨擂茶，所有人的圈數加起來，15 秒內磨滿一大缽。',k:'L',site:2}
 ];
 const SITEG={4:'snow',2:'grind'};
 const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',mkCode=()=>Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
 let NET=null;
+async function loadQB(){const u=API();if(!u)return;try{const r=await fetch(`${u}?action=quiz`);const j=await r.json();if(j&&j.ok&&Array.isArray(j.rows)){const rows=j.rows.filter(x=>x&&x.p&&x.m).map(x=>[String(x.p).slice(0,12),String(x.y||'').slice(0,40),String(x.m).slice(0,24),String(x.g||'').slice(0,10)]);if(rows.length>=12)QB=rows}}catch(e){}}
+function makeQuiz(n){
+ const pool=shuf(QB.filter(q=>q[0]&&q[2]),Math.random).slice(0,n);
+ return pool.map(q=>{const ds=shuf(QB.filter(x=>x[2]!==q[2]&&!(q[3]&&x[3]===q[3])),Math.random).slice(0,2).map(x=>x[2]);const opts=shuf([q[2],...ds],Math.random);return [q[0],q[1]||'',opts,opts.indexOf(q[2])]});
+}
 function shuf(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* transports: Claude room (artifact) → public MQTT (standalone) → same-device tabs */
 function bcAdapter(code,id){
@@ -915,7 +922,7 @@ function lobby(L,S){
  const l2=sec.querySelector('#lrn2');if(l2)l2.onclick=()=>{NET.view='learn';learn(g.body,()=>{NET.ad.set({rd:1});NET.view='';netRender()},'學會一句客語，就能準備下一局')};
  if(host){
   sec.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>NET.ad.set({s:{...S,gm:b.dataset.gm}}));
-  const go2=sec.querySelector('#go');if(go2)go2.onclick=()=>NET.ad.set({s:{ph:'play',gm:S.gm,ts:Date.now(),seed:Math.floor(Math.random()*1e9),np:L.length}});
+  const go2=sec.querySelector('#go');if(go2)go2.onclick=()=>{const ns={ph:'play',gm:S.gm,ts:Date.now(),seed:Math.floor(Math.random()*1e9),np:L.length};if(S.gm==='quiz')ns.q=makeQuiz(8);NET.ad.set({s:ns})};
  }
 }
 function startNet(S,L){
@@ -964,22 +971,23 @@ function nSnow(S){
 }
 /* --- 客語快問快答 --- */
 function nQuiz(S){
- const g=NET.g,ar=g.body.querySelector('#ar'),R=rng(S.seed),order=shuf(KEYS,R),RL=8,GAP=1.6;
- const Qs=order.map(k=>{const pool=shuf(KEYS.filter(x=>x!==k&&!(THX.includes(k)&&THX.includes(x))),R).slice(0,2);return {k,opts:shuf([k,...pool],R)}});
+ const g=NET.g,ar=g.body.querySelector('#ar'),R=rng(S.seed),RL=8,GAP=1.6;
+ const Qs=(Array.isArray(S.q)&&S.q.length?S.q:shuf(KEYS,R).map(k=>{const ds=shuf(KEYS.filter(x=>x!==k&&!(THX.includes(k)&&THX.includes(x))),R).slice(0,2).map(x=>MEAN[x]);const o=shuf([MEAN[k],...ds],R);return [P[k].ph,P[k].syl.map(x=>x[1]).join(' '),o,o.indexOf(MEAN[k])]}))
+  .slice(0,12).map((q,i)=>({k:KEYS[i%6],ph:String(q[0]||''),py:String(q[1]||''),opts:(Array.isArray(q[2])?q[2]:[]).slice(0,4).map(String),ci:+q[3]||0}));
  const box=document.createElement('div');box.className='qz2';ar.appendChild(box);
  let sc=0,right=0,cur=-1,ans=null,t0=performance.now(),done=false;g.body.querySelector('#sc').textContent='0 分';g.body.querySelector('#gm').textContent='答得越快分數越高';
- const show=i=>{const q=Qs[i],r=P[q.k];ans=null;box.innerHTML=`<span class="sub">第 ${i+1} / ${Qs.length} 題</span><div style="width:96px">${sprite(q.k)}</div><div class="ph">${r.ph}</div><div class="py">${r.syl.map(x=>x[1]).join(' ')}</div><p class="sub" style="margin:0">這句客語是什麼意思？</p><div class="gbar" style="width:100%;max-width:400px"><i id="qb" style="width:100%"></i></div><div class="opts">${q.opts.map(x=>`<button class="opt2" data-k="${x}">${MEAN[x]}</button>`).join('')}</div>`;
-  try{new Audio(`audio/${q.k}.mp3`).play().catch(()=>{})}catch(e){}
-  box.querySelectorAll('.opt2').forEach(b=>b.onclick=()=>{if(ans)return;const el=(performance.now()-t0)/1000-i*(RL+GAP),rem=Math.max(0,RL-el);ans=b.dataset.k;
-   box.querySelectorAll('.opt2').forEach(x=>{x.disabled=true;if(x.dataset.k===q.k)x.classList.add('ok')});
-   if(ans===q.k){const pts=50+Math.round(50*rem/RL);sc+=pts;right++;g.body.querySelector('#gm').textContent=`答對！+${pts}`}else{b.classList.add('no');g.body.querySelector('#gm').textContent=`答案是「${MEAN[q.k]}」`}
+ const show=i=>{const q=Qs[i];ans=null;box.innerHTML=`<span class="sub">第 ${i+1} / ${Qs.length} 題</span><div style="width:84px">${sprite(q.k)}</div><div class="ph">${esc(q.ph)}</div><div class="py">${esc(q.py)}</div><p class="sub" style="margin:0">這句客語是什麼意思？</p><div class="gbar" style="width:100%;max-width:400px"><i id="qb" style="width:100%"></i></div><div class="opts">${q.opts.map((x,j)=>`<button class="opt2" data-j="${j}">${esc(x)}</button>`).join('')}</div>`;
+  const au=KEYS.find(k=>P[k].ph===q.ph);if(au){try{new Audio(`audio/${au}.mp3`).play().catch(()=>{})}catch(e){}}
+  box.querySelectorAll('.opt2').forEach(b=>b.onclick=()=>{if(ans)return;const el=(performance.now()-t0)/1000-i*(RL+GAP),rem=Math.max(0,RL-el);ans='x'+b.dataset.j;
+   box.querySelectorAll('.opt2').forEach(x=>{x.disabled=true;if(+x.dataset.j===q.ci)x.classList.add('ok')});
+   if(+b.dataset.j===q.ci){const pts=50+Math.round(50*rem/RL);sc+=pts;right++;g.body.querySelector('#gm').textContent=`答對！+${pts}`}else{b.classList.add('no');g.body.querySelector('#gm').textContent=`答案是「${q.opts[q.ci]||''}」`}
    g.body.querySelector('#sc').textContent=`${sc} 分`;setSc(sc)})};
  const loop=now=>{
   if(!NET||NET.dead||!g.isConnected||done)return;const el=(now-t0)/1000,i=Math.floor(el/(RL+GAP)),inR=el-i*(RL+GAP);
-  if(i>=Qs.length){done=true;netDone(S,sc,right>=3,2+right,`答對 ${right} 題`);return}
+  if(i>=Qs.length){done=true;netDone(S,sc,right>=Math.ceil(Qs.length/2),2+right,`答對 ${right} / ${Qs.length} 題`);return}
   if(i!==cur){cur=i;show(i)}
   const qb=box.querySelector('#qb');if(qb)qb.style.width=Math.max(0,(RL-inR)/RL*100)+'%';
-  if(inR>=RL&&!ans){ans='-';box.querySelectorAll('.opt2').forEach(x=>{x.disabled=true;if(x.dataset.k===Qs[i].k)x.classList.add('ok')});g.body.querySelector('#gm').textContent=`時間到！答案是「${MEAN[Qs[i].k]}」`}
+  if(inR>=RL&&!ans){ans='-';box.querySelectorAll('.opt2').forEach(x=>{x.disabled=true;if(+x.dataset.j===Qs[i].ci)x.classList.add('ok')});g.body.querySelector('#gm').textContent=`時間到！答案是「${Qs[i].opts[Qs[i].ci]||''}」`}
   g.body.querySelector('#tl').textContent=`${Math.max(0,RL-inR).toFixed(1)} 秒`;requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
 }
@@ -1031,7 +1039,7 @@ function go(v){view=v;tabs();document.querySelectorAll('.game').forEach(x=>x.rem
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 addEventListener('hashchange',fromHash);
 if(!st.wild.length){spawn(true);spawn(true)}
-bagUI();go('walk');if(!st.me)pickChar(true);else fromHash();
+loadQB();bagUI();go('walk');if(!st.me)pickChar(true);else fromHash();
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
