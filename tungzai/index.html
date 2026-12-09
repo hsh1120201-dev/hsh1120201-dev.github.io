@@ -242,6 +242,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .mine{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.mine span{font-size:12px;padding:4px 10px;border-radius:999px;background:#eef0f8;color:var(--navy)}
 .rules ol{padding-left:20px;margin-top:6px;font-size:13px;line-height:1.7;color:#4b5578}.phtask{background:#f6f1ff;border-color:#ddd2f3}
 .glog{margin:10px 0;padding:12px 14px;border-radius:14px;background:#eef3ff;border:1px solid #cfd9f5}.glog b{color:var(--navy)}.glog .gbtn{margin-top:8px;min-height:44px}.gwho{margin:8px 0}
+.lmap{position:absolute;inset:0;z-index:0;background:#e6e9f5}.lmap .leaflet-tile-pane{filter:saturate(.7) hue-rotate(-8deg) brightness(1.04)}.lmap .leaflet-control-attribution{font-size:9px;line-height:1.4;background:rgba(255,255,255,.75);margin:0 8px 62px 0;border-radius:6px}.lmap .leaflet-control-attribution a{color:#5f6886}
+.mapbtn{position:absolute;left:10px;bottom:62px;min-height:40px;padding:6px 14px;font-size:14px;background:rgba(255,255,255,.92)}
 </style>
 
 <script>
@@ -399,6 +401,7 @@ function moved(d){
  save();
 }
 function demoStep(){
+ if(st.real&&st.geo&&realOK())gpsLL=posLL();
  let h=st.head+(Math.random()-.5)*.35;h+=Math.sin(Date.now()/9000)*.04;st.head=h;const step=2.4;st.pos.x+=Math.cos(h)*step;st.pos.y+=Math.sin(h)*step;moved(step);
  if(view==='walk')updMap();
 }
@@ -416,10 +419,40 @@ function toggleGps(){
  walking='gps';gpsOrigin=null;walkView();toast('正在取得定位…');
  gpsId=navigator.geolocation.watchPosition(p=>{
   const {latitude:la,longitude:lo,accuracy:ac}=p.coords;if(ac>60)return;gpsLL={la,lo};
-  if(!gpsOrigin){gpsOrigin={la,lo,x:st.pos.x,y:st.pos.y};toast('定位成功，開始散步！');return}
+  if(!gpsOrigin){gpsOrigin={la,lo,x:st.pos.x,y:st.pos.y};st.geo={...gpsOrigin};toast('定位成功，開始散步！');if(realOK()&&!st.real){st.real=true;save();if(view==='walk')walkView()}else if(view==='walk')updMap();return}
   const x=gpsOrigin.x+(lo-gpsOrigin.lo)*111320*Math.cos(gpsOrigin.la*Math.PI/180),y=gpsOrigin.y-(la-gpsOrigin.la)*110540,d=Math.hypot(x-st.pos.x,y-st.pos.y);
   if(d<2)return;if(d<150){st.head=Math.atan2(y-st.pos.y,x-st.pos.x);moved(d)}st.pos.x=x;st.pos.y=y;if(view==='walk')updMap();
  },()=>{stopGps();walkView();toast('無法取得定位，可以先用示範散步')},{enableHighAccuracy:true,maximumAge:2000});
+}
+
+/* ================= 真實地圖（Leaflet + CARTO 底圖） ================= */
+let LM=null,leafP=null;
+const realOK=()=>!INART;
+function leaflet(){if(window.L&&L.map)return Promise.resolve(L);if(leafP)return leafP;leafP=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';sc.onload=()=>window.L&&L.map?res(L):rej(new Error('leaflet'));sc.onerror=()=>{leafP=null;rej(new Error('leaflet'))};document.head.appendChild(sc)});return leafP}
+function posLL(){const g=st.geo;if(!g)return null;return {la:g.la-(st.pos.y-g.y)/110540,lo:g.lo+(st.pos.x-g.x)/(111320*Math.cos(g.la*Math.PI/180))}}
+async function realInit(){
+ const el=$('lmap');if(!el||!st.geo)return;
+ try{await leaflet()}catch(e){toast('真實地圖載入失敗，先用插畫地圖');st.real=false;save();if(view==='walk')walkView();return}
+ if($('lmap')!==el||!st.real)return;
+ if(LM){try{LM.remove()}catch(e){}LM=null}
+ el.hidden=false;
+ LM=L.map(el,{zoomControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false,zoomSnap:0,zoomAnimation:false,inertia:false});
+ LM.attributionControl.setPrefix(false).setPosition('bottomright');
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:21,maxNativeZoom:20,attribution:'© OpenStreetMap © CARTO'}).addTo(LM);
+ realSync();
+}
+function realSync(){
+ if(!LM||!st.real)return;const el=$('lmap'),p=posLL();if(!el||!p)return;
+ const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+ const k=Math.min(W/240,H/320); // 每公尺幾個像素，和散步地圖的比例一致
+ LM.setView([p.la+40/110540,p.lo],Math.log2(156543.03392*Math.cos(p.la*Math.PI/180)*k),{animate:false}); // 地圖中心在玩家北方 40 公尺
+}
+window.__tzMap=()=>({LM,p:posLL()});
+function toggleReal(){
+ if(st.real){st.real=false;save();walkView();toast('換回插畫地圖');return}
+ if(!navigator.geolocation){toast('這個裝置不支援定位');return}
+ toast('正在找你的位置…');
+ navigator.geolocation.getCurrentPosition(p=>{const {latitude:la,longitude:lo}=p.coords;gpsLL={la,lo};if(!(walking==='gps'&&gpsOrigin))st.geo={la,lo,x:st.pos.x,y:st.pos.y};st.real=true;save();if(view==='walk')walkView();toast('找到你了！')},()=>toast('要允許定位，才能在真實地圖上看到你的位置'),{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
 }
 
 /* ================= map ================= */
@@ -438,7 +471,7 @@ function scenery(cx,cy){
 }
 function worldHTML(){
  const {x:cx,y:cy}=st.pos,inV=(x,y,m=20)=>x>cx-140-m&&x<cx+140+m&&y>cy-230-m&&y<cy+150+m;
- let g=scenery(cx,cy);
+ let g=st.real&&realOK()?'':scenery(cx,cy);
  const tr=st.trail;
  if(tr.length>1){
   let seg=[];tr.forEach(p=>{if(inV(p[0],p[1],60))seg.push(p)});
@@ -457,9 +490,10 @@ function updMap(){
  wg.style.transform=`translate(${-p.x}px,${-p.y}px)`;
  $('me-dir').setAttribute('transform',`rotate(${st.head*180/Math.PI+90})`);
  $('hd1').textContent=`已走 ${fmtD(st.dist)}`;$('hd2').textContent=`種下 ${st.planted} 朵花`;
- const ns=nearStation(),ar=$('arrive');
+ const ns=nearStation(),ar=$('arrive'),h3=$('hd3');
+ if(h3){h3.hidden=!ns;if(ns)h3.textContent=`最近打卡點：${SP[ns.i].n} ${fmtD(ns.d)}`}
  if(ns&&ns.d<300&&!st.visited.includes(ns.i)){ar.hidden=false;ar.textContent=`抵達「${SP[ns.i].n}」・點我打卡`;ar.onclick=()=>checkin(ns.i)}else ar.hidden=true;
- eggsUI();
+ eggsUI();realSync();
 }
 function eggsUI(){
  const el=$('eggs');if(!el)return;
@@ -469,23 +503,26 @@ function eggsUI(){
 }
 function walkView(){
  $('view').innerHTML=`<div class="fadein"><div class="season glass"><b>桐花季現場限定</b><span>雪白版精靈只在打卡站出現，要親自完成現場任務才遇得到；金色精靈也只在打卡站出沒。</span></div><div class="map" id="map">
+  <div id="lmap" class="lmap" hidden></div>
   <svg viewBox="-120 -200 240 320" id="wsvg" aria-label="散步地圖">
    <defs><linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd3f0"/><stop offset="1" stop-color="#eeeaf7"/></linearGradient></defs>
-   <rect x="-120" y="-200" width="240" height="320" fill="url(#gnd)"/>
+   <rect x="-120" y="-200" width="240" height="320" fill="url(#gnd)" opacity="${st.real&&realOK()?.22:1}"/>
    <g id="wg"><g id="wgc"></g></g>
    <circle r="60" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 4" opacity=".9"/>
    <g id="me-dir"><path d="M0,-42 L5,-34 L-5,-34Z" fill="#34406b" opacity=".7"/></g>
    ${st.me?`<ellipse cy="2" rx="13" ry="3.5" fill="rgba(60,70,140,.25)"/><circle cy="-12" r="19" fill="#fff" opacity=".55"/><use class="bob" href="#sp-${st.me}" x="-17" y="-30" width="34" height="32"/>`:'<use href="#me" transform="scale(1.3)"/>'}
   </svg>
-  <div class="hud"><span class="chip" id="hd1"></span><span class="chip" id="hd2"></span>${teamOn()?`<span class="chip team">揪團加成中・${esc(st.team.name)}</span>`:''}</div>
+  <div class="hud"><span class="chip" id="hd1"></span><span class="chip" id="hd2"></span><span class="chip" id="hd3" hidden></span>${teamOn()?`<span class="chip team">揪團加成中・${esc(st.team.name)}</span>`:''}</div>
   <button class="btn gold arrive" id="arrive" hidden></button>
+  ${realOK()?`<button class="btn ghost mapbtn" id="real" aria-pressed="${!!st.real}">${st.real?'換回插畫地圖':'看我在哪・真實地圖'}</button>`:''}
   <div class="ctl"><button class="btn${walking==='demo'?' gold':''}" id="demo">${walking==='demo'?'停下來休息':'示範散步'}</button><button class="btn ghost" id="gps">${walking==='gps'?'停止 GPS':'用 GPS 真的走'}</button></div>
  </div>
  <div class="eggs" id="eggs"></div>
  <p class="tip">點地圖上的精靈就能收服（要在虛線圈裡，約 60 公尺內）。每走 6 公尺開一朵桐花，每 60 公尺撿到一朵桐花。開著 GPS 走到賞桐點 300 公尺內，地圖上方會出現打卡按鈕；也可以掃現場的 QR 碼打卡。</p>
  ${sitesHTML()}${photoCardHTML()}</div>`;
- lastRender=null;updMap();
- $('demo').onclick=toggleDemo;$('gps').onclick=toggleGps;bindSites();
+ if(LM){try{LM.remove()}catch(e){}LM=null}
+ lastRender=null;updMap();if(st.real&&realOK())realInit();
+ $('demo').onclick=toggleDemo;$('gps').onclick=toggleGps;bindSites();if($('real'))$('real').onclick=toggleReal;
  $('wsvg').addEventListener('click',e=>{const sg=e.target.closest('[data-s]');if(sg){checkin(+sg.dataset.s);return}const g=e.target.closest('[data-w]');if(!g)return;const w=st.wild.find(x=>x.id===g.dataset.w);if(!w)return;const d=Math.hypot(w.x-st.pos.x,w.y-st.pos.y);if(d>60){toast(`再走近一點，還差 ${Math.round(d-60)} 公尺`);return}encounter(w)});
 }
 
