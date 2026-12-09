@@ -230,6 +230,17 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .snow i{position:absolute;top:-30px;width:15px;height:19px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 85%,#ffe7a0 0 2px,#fffdf6 3px,#fff 60%,#dfe2f7);box-shadow:0 2px 6px rgba(70,80,150,.25);animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.phbox{margin:10px 0;border-radius:14px;border:1.5px dashed #c9cfee;background:rgba(255,255,255,.6);min-height:150px;display:grid;place-items:center;overflow:hidden;color:#7a83a6;font-size:14px}.phbox img{width:100%;max-height:320px;object-fit:contain;display:block}
+.fld{display:block;margin:10px 0 0;font-size:14px;color:var(--navy)}.fld input{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #d7dcf2;background:#fff;font-size:16px;color:var(--navy)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;line-height:1.6;color:#4b5578}.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+.phg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}.phi{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(52,64,107,.12)}
+.phi .pim{display:block;width:100%;padding:0;border:0;background:#eef0f8;aspect-ratio:1/1;cursor:zoom-in}.phi img{width:100%;height:100%;object-fit:cover;display:block}
+.phi figcaption{padding:8px 10px 10px;font-size:12px;line-height:1.5;color:#4b5578}.phi figcaption b{display:block;color:var(--navy);font-size:13px}.phi figcaption small{display:block;color:#8a92b2}
+.phi .hv{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#c8587a;font-size:22px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}.phi .hv.on{background:#c8587a;color:#fff}
+.phi .vc{position:absolute;right:8px;top:8px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#c8587a;font-size:13px;font-weight:700}.phi .rkb{position:absolute;left:8px;top:8px;padding:4px 10px;border-radius:999px;background:#f2c443;color:#2e3858;font-size:12px;font-weight:700}
+.zoom{position:fixed;inset:0;z-index:20;background:rgba(20,24,48,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;text-align:center;cursor:zoom-out}.zoom img{max-width:100%;max-height:78vh;border-radius:8px}.zoom p{margin-top:10px;font-size:14px;line-height:1.6}
+.mine{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.mine span{font-size:12px;padding:4px 10px;border-radius:999px;background:#eef0f8;color:var(--navy)}
+.rules ol{padding-left:20px;margin-top:6px;font-size:13px;line-height:1.7;color:#4b5578}.phtask{background:#f6f1ff;border-color:#ddd2f3}
 </style>
 
 <script>
@@ -261,14 +272,14 @@ let QB=[["承蒙你", "siinˇ mungˇ ngiˇ", "謝謝你", "thx"], ["恁仔細", 
 const MEAN={L:'吃飽了沒？',H:'好漂亮！',S:'慢慢走、路上小心',N:'謝謝你、承蒙照顧',G:'走，出去玩吧！',T:'謝謝，你真細心'},THX=['N','T'];
 const TN={'11':'低平','24':'低升','31':'中降','55':'高平','5':'短促高','2':'短促低'};
 const SP=[
- {n:'臺灣客家文化館',c:'苗栗縣銅鑼鄉',t:'免費入園',f:'室內特展＋好客公園步道，設施最完善',k:'N',la:24.462385,lo:120.771245,code:'1827',task:'逛一圈特展，找到展場裡的客家藍衫，再到好客公園步道走一段。服務台會告訴你任務碼。'},
- {n:'卓也小屋',c:'苗栗縣三義鄉',t:'需購票（可折抵消費）',f:'藍染工坊、穀倉建築與池畔桐花景致',k:'H',la:24.391006,lo:120.795558,code:'2046',task:'到藍染工坊看看染布，再到池畔找一棵你覺得最美的桐花樹拍照。'},
- {n:'歇心茶樓',c:'新竹縣峨眉鄉',t:'免費入園（用餐另計）',f:'獅頭山百年古道入口，百年老屋品茶賞花',k:'T',la:24.655323,lo:121.024325,code:'3318',win:[10,12,'上午 10–12 點'],task:'在百年老屋泡一壺茶，從獅頭山古道入口眺望滿山桐花。'},
- {n:'馬武督探索森林',c:'新竹縣關西鎮',t:'需購票',f:'綠光森林取景地、瀑布與柳杉桐花林',k:'S',la:24.767851,lo:121.281366,code:'4502',task:'走進綠光森林，找到瀑布，數一數柳杉林裡藏了幾棵桐花樹。'},
- {n:'桐花樂活公園',c:'苗栗縣銅鑼鄉',t:'免費入園（停車收費）',f:'傳統客家大院三合院搭配滿山桐花',k:'L',la:24.489911,lo:120.778865,code:'5129',task:'在客家三合院前，和同行的人拍一張「滿山五月雪」合照。'},
- {n:'牛耳藝術渡假村',c:'南投縣埔里鎮',t:'需購票（可折抵消費）',f:'高大老油桐樹群、石雕藝術與大草皮',k:'G',la:23.965675,lo:120.943272,code:'6731',win:[15,18,'下午 3–6 點'],task:'在老油桐樹群下找一座石雕，對著它唱一句山歌。'},
- {n:'幸福山丘',c:'嘉義市東區',t:'免費入園',f:'空中步道平視桐花樹冠、人氣烘焙咖啡',k:'L',la:23.499242,lo:120.477971,code:'7264',task:'走上空中步道，和桐花樹冠一樣高，找到最高的那一朵。'},
- {n:'東勢客家文化園區',c:'臺中市東勢區',t:'免費入園',f:'結合東豐自行車綠廊，適合單車賞桐',k:'G',la:24.257652,lo:120.831865,code:'8350',task:'騎一段東豐自行車綠廊，數一數沿路看到幾棵桐花樹。'}
+ {n:'臺灣客家文化館',c:'苗栗縣銅鑼鄉',t:'免費入園',f:'室內特展＋好客公園步道，設施最完善',k:'N',la:24.462385,lo:120.771245,code:'1827',pt:'藍白之間',pd:'讓客家藍衫或文化館建築，和白色桐花同框。',task:'逛一圈特展，找到展場裡的客家藍衫，再到好客公園步道走一段。服務台會告訴你任務碼。'},
+ {n:'卓也小屋',c:'苗栗縣三義鄉',t:'需購票（可折抵消費）',f:'藍染工坊、穀倉建築與池畔桐花景致',k:'H',la:24.391006,lo:120.795558,code:'2046',pt:'池畔倒影',pd:'拍下池水裡的桐花倒影，或落在水面上的五月雪。',task:'到藍染工坊看看染布，再到池畔找一棵你覺得最美的桐花樹拍照。'},
+ {n:'歇心茶樓',c:'新竹縣峨眉鄉',t:'免費入園（用餐另計）',f:'獅頭山百年古道入口，百年老屋品茶賞花',k:'T',la:24.655323,lo:121.024325,code:'3318',pt:'一盞茶，一山雪',pd:'把手上的茶和遠山的桐花放進同一張照片。',win:[10,12,'上午 10–12 點'],task:'在百年老屋泡一壺茶，從獅頭山古道入口眺望滿山桐花。'},
+ {n:'馬武督探索森林',c:'新竹縣關西鎮',t:'需購票',f:'綠光森林取景地、瀑布與柳杉桐花林',k:'S',la:24.767851,lo:121.281366,code:'4502',pt:'綠光裡的白',pd:'在柳杉林或瀑布邊，找一朵被光照亮的桐花。',task:'走進綠光森林，找到瀑布，數一數柳杉林裡藏了幾棵桐花樹。'},
+ {n:'桐花樂活公園',c:'苗栗縣銅鑼鄉',t:'免費入園（停車收費）',f:'傳統客家大院三合院搭配滿山桐花',k:'L',la:24.489911,lo:120.778865,code:'5129',pt:'三合院的五月雪',pd:'在三合院前和同行的人拍一張有桐花的合照。',task:'在客家三合院前，和同行的人拍一張「滿山五月雪」合照。'},
+ {n:'牛耳藝術渡假村',c:'南投縣埔里鎮',t:'需購票（可折抵消費）',f:'高大老油桐樹群、石雕藝術與大草皮',k:'G',la:23.965675,lo:120.943272,code:'6731',pt:'老桐樹下',pd:'讓石雕或大草皮和老油桐樹一起入鏡。',win:[15,18,'下午 3–6 點'],task:'在老油桐樹群下找一座石雕，對著它唱一句山歌。'},
+ {n:'幸福山丘',c:'嘉義市東區',t:'免費入園',f:'空中步道平視桐花樹冠、人氣烘焙咖啡',k:'L',la:23.499242,lo:120.477971,code:'7264',pt:'與樹冠同高',pd:'從空中步道平視桐花樹冠，拍出飄在半空的花海。',task:'走上空中步道，和桐花樹冠一樣高，找到最高的那一朵。'},
+ {n:'東勢客家文化園區',c:'臺中市東勢區',t:'免費入園',f:'結合東豐自行車綠廊，適合單車賞桐',k:'G',la:24.257652,lo:120.831865,code:'8350',pt:'騎進花裡',pd:'拍下自行車綠廊上，桐花落在路面或單車上的樣子。',task:'騎一段東豐自行車綠廊，數一數沿路看到幾棵桐花樹。'}
 ];
 const hav=(a,b,c,d)=>{const R=6371000,t=Math.PI/180,x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const navUrl=s=>`https://www.google.com/maps/search/?api=1&query=${s.la},${s.lo}`;
@@ -287,7 +298,7 @@ const fmtD=m=>m>=1000?(m/1000).toFixed(2)+' 公里':Math.round(m)+' 公尺';
 /* ================= state ================= */
 function fresh(){const id=rid();return {v:2,id,name:'旅人'+id.slice(0,4).toUpperCase(),bag:20,caught:{},party:[],dist:0,planted:0,pos:{x:0,y:40},head:-Math.PI/2,trail:[],visited:[],eggs:[{id:rid(),need:150,prog:0}],tasks:[],voices:[],games:{},board:{},learn:0,friends:[],inbox:[],seen:{},sent:{},team:null,wild:[],hatched:0}}
 let st;try{st=JSON.parse(localStorage.getItem('tungzai-walk'))}catch(e){}
-if(!st||st.v!==2)st=fresh();if(!st.tasks)st.tasks=[];if(!st.voices)st.voices=[];if(st.sv!==2){st.sv=2;st.visited=[];st.tasks=[];st.voices=[];st.trees=[]}if(!st.trees)st.trees=[];if(!st.games)st.games={};if(!st.board)st.board={};if(!st.learn)st.learn=0;
+if(!st||st.v!==2)st=fresh();if(!st.tasks)st.tasks=[];if(!st.voices)st.voices=[];if(st.sv!==2){st.sv=2;st.visited=[];st.tasks=[];st.voices=[];st.trees=[]}if(!st.trees)st.trees=[];if(!st.games)st.games={};if(!st.board)st.board={};if(!st.learn)st.learn=0;if(!st.photos)st.photos={};if(!st.pv)st.pv=[];
 let saveT=null;const flush=()=>{saveT=null;try{localStorage.setItem('tungzai-walk',JSON.stringify(st))}catch(e){}};const save=()=>{if(!saveT)saveT=setTimeout(flush,400)};addEventListener('pagehide',flush);
 const teamOn=()=>st.team&&Date.now()<st.team.until;
 let view='walk',walking=null,gpsId=null,gpsOrigin=null,acc={trail:0,spawn:0,flower:0},lastRender=null;
@@ -474,7 +485,7 @@ function walkView(){
  </div>
  <div class="eggs" id="eggs"></div>
  <p class="tip">點地圖上的精靈就能收服（要在虛線圈裡，約 60 公尺內）。每走 6 公尺開一朵桐花，每 60 公尺撿到一朵桐花。開著 GPS 走到賞桐點 300 公尺內，地圖上方會出現打卡按鈕；也可以掃現場的 QR 碼打卡。</p>
- ${sitesHTML()}</div>`;
+ ${sitesHTML()}${photoCardHTML()}</div>`;
  lastRender=null;updMap();
  $('demo').onclick=toggleDemo;$('gps').onclick=toggleGps;bindSites();
  $('wsvg').addEventListener('click',e=>{const sg=e.target.closest('[data-s]');if(sg){checkin(+sg.dataset.s);return}const g=e.target.closest('[data-w]');if(!g)return;const w=st.wild.find(x=>x.id===g.dataset.w);if(!w)return;const d=Math.hypot(w.x-st.pos.x,w.y-st.pos.y);if(d>60){toast(`再走近一點，還差 ${Math.round(d-60)} 公尺`);return}encounter(w)});
@@ -497,19 +508,96 @@ function sitesHTML(){
   <g transform="translate(60,70) scale(.32)" opacity=".85">${kvInner('tmk',10)}</g>
   ${SP.map((s,i)=>{const x=SX(s.lo),y=SY(s.la),v=st.visited.includes(i),sd=LSIDE[i];return `<g data-si="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="#fff" opacity=".001"/>${v?`<circle cx="${x}" cy="${y}" r="11" fill="#f2c443" stroke="#fff" stroke-width="2"/><use href="#mf" transform="translate(${x},${y}) scale(.9)"/>`:`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#34406b" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#34406b" font-family="'Noto Serif TC',serif">${i+1}</text>`}<text x="${x+sd*15}" y="${y+4}" text-anchor="${sd>0?'start':'end'}" font-size="12" fill="#2e3858" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="'Noto Serif TC',serif">${s.n}</text></g>`}).join('')}
  </svg></div>
- <div class="sts">${SP.map((s,i)=>{const v=st.visited.includes(i);return `<div class="stn${v?' done':''}"><div class="no">${i+1}</div><div class="sinfo"><h3>${s.n}</h3><p>${s.c}・${s.t}</p><p>${s.f}</p><p>站上精靈：${P[s.k].n}${st.tasks.includes(i)?'・任務完成':''}</p></div><div class="sbtn"><a class="btn ghost" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a><button class="btn${v?' ghost':''}" data-ci="${i}">${v?'再看一次':'打卡（示範）'}</button></div></div>`}).join('')}</div>
+ <div class="sts">${SP.map((s,i)=>{const v=st.visited.includes(i);return `<div class="stn${v?' done':''}"><div class="no">${i+1}</div><div class="sinfo"><h3>${s.n}</h3><p>${s.c}・${s.t}</p><p>${s.f}</p><p>站上精靈：${P[s.k].n}${st.tasks.includes(i)?'・任務完成':''}</p><p>攝影題目：${s.pt}${st.photos[i]?'・已投稿':''}</p></div><div class="sbtn"><a class="btn ghost" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a><button class="btn${v?' ghost':''}" data-ci="${i}">${v?'再看一次':'打卡（示範）'}</button></div></div>`}).join('')}</div>
  <p class="sub" style="margin-top:8px">「打卡（示範）」是簡報展示用；正式版建議只開放現場掃 QR 碼或 GPS 打卡。</p>
  <details class="qr" id="qrd"><summary>工作人員用：8 個打卡點的 QR Code</summary><p>把 QR 碼印出來貼在各點，民眾用手機相機掃描會打開遊戲並自動打卡。</p><div class="qrg" id="qrg"></div></details></div>`;
 }
 function bindSites(){
  const box=$('sites');if(!box)return;
- box.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>checkin(+b.dataset.ci));
+ box.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>checkin(+b.dataset.ci));const pg=$('phgo');if(pg)pg.onclick=photoGallery;
  box.querySelectorAll('[data-si]').forEach(g2=>g2.addEventListener('click',()=>{const el=box.querySelectorAll('.stn')[+g2.dataset.si];if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}}));
  $('qrd').addEventListener('toggle',()=>{
   if(!$('qrd').open||$('qrg').childElementCount)return;
   $('qrg').innerHTML=SP.map((s,i)=>`<div class="qrc"><div class="code" id="qr${i}"></div><b>第 ${i+1} 站・${s.n}</b><code>${BASE}#spot-${i+1}</code></div>`).join('');
   SP.forEach((s,i)=>qr($('qr'+i),`${BASE}#spot-${i+1}`));
  });
+}
+
+/* ================= 桐花攝影賽 ================= */
+let PHS=null;
+const okImg=u=>typeof u==='string'&&/^https:\/\/(drive\.google\.com|lh3\.googleusercontent\.com)\//.test(u);
+async function iput(k,v){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('voice','readwrite');t.objectStore('voice').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function iget(k){const d=await idbOpen();return new Promise((res,rej)=>{const q=d.transaction('voice').objectStore('voice').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+async function apiPhotos(){const u=API();if(!u)return null;try{const r=await fetch(`${u}?action=photos&pid=${encodeURIComponent(st.id)}`);const j=await r.json();if(j&&j.ok&&j.phase&&Array.isArray(j.rows)){j.rows=j.rows.filter(x=>x&&okImg(x.img));PHS=j;if(Array.isArray(j.voted)){st.pv=j.voted.map(String).slice(0,50);save()}return j}}catch(e){}return null}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const mk=(max,q)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};const out={big:mk(1600,.82),small:mk(360,.72)};URL.revokeObjectURL(u);res(out)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+function rulesHTML(){const ph=PHS&&PHS.phase,lim=ph?ph.lim:3;return `<details class="qr rules"><summary>攝影賽活動辦法（草案）</summary><ol>
+<li>題目：8 個賞桐打卡點各有一個攝影題目。在該點打卡後，就能投稿該點的照片。</li>
+<li>投稿：每人每個點 1 張，可以重新投稿，新的會取代舊的（舊照片的票數不保留）。照片經主辦單位審核通過後公開。</li>
+<li>不予刊登：非本人拍攝、非現場拍攝、入鏡者未同意、含不當內容或侵害他人權利的照片。</li>
+<li>投票：桐花季結束後開放票選，每人 ${lim} 票，同一張照片只能投 1 票，不能投給自己${ph&&!ph.need?'':'，需要至少在一個打卡點打過卡'}。</li>
+<li>評選與獎項：得獎名單由主辦單位依得票數與評審結果決定並公告，獎項內容另行公告。發現灌票等不當行為時，主辦單位可以取消資格。</li>
+<li>授權：作者保留著作權，同意主辦單位將照片無償、非專屬用於桐花祭相關的展示與宣傳，使用時標示旅人名稱。</li>
+<li>個人資料：Email 只用來通知得獎，不會公開，活動結束後刪除。照片上傳前會自動移除拍攝地點等檔案資訊。</li></ol></details>`}
+function photoCardHTML(){const n=Object.keys(st.photos).length;return `<div class="glass card" id="phcard" style="margin-top:14px"><h3>桐花攝影賽</h3><p class="sub">每個打卡點都有一個攝影題目。打卡後拍一張照片投稿，桐花季結束時開放大家票選，最美的照片有獎。</p><p class="sub">你已投稿 ${n} / ${SP.length} 個點</p><div class="row"><button class="btn" id="phgo">看照片・投票</button></div></div>`}
+function zoom(src,cap){const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.innerHTML=`<img src="${esc(src)}" alt="${esc(cap)}"><p>${esc(cap)}</p><p class="sub" style="color:#c9cff0">點一下關閉</p>`;z.onclick=()=>z.remove();document.body.appendChild(z)}
+function photoUp(i){
+ const s=SP[i],had=st.photos[i];let data=null,thumb=null,closed=!!(PHS&&PHS.phase&&!PHS.phase.up);
+ const m=openModal(`<span class="sub">第 ${i+1} 站・${s.n}・攝影任務</span><h2>${s.pt}</h2><p class="sub">${s.pd}</p>
+ <div class="phbox" id="phb"><span>還沒選照片</span></div>
+ <div class="row"><label class="btn" for="phf">拍照或選照片</label><input type="file" id="phf" accept="image/*" hidden></div>
+ <label class="fld">照片說明（選填，最多 30 字）<input id="phc" maxlength="30" placeholder="例：茶還沒涼，花已經落滿桌"></label>
+ <label class="fld">聯絡 Email（得獎時通知你，不會公開）<input id="phe" type="email" autocomplete="email" maxlength="80" value="${esc(st.email||'')}" placeholder="name@example.com"></label>
+ <label class="chk"><input type="checkbox" id="phk"><span>照片是我本人在現場拍的，照片裡的人都同意入鏡；我同意主辦單位把照片用在桐花祭的展示和宣傳（會標示我的旅人名稱），也讀過下面的活動辦法。</span></label>
+ <div class="row"><button class="btn gold" id="phs" disabled>投稿</button><span class="ok" id="pho">${had?'你在這裡投稿過了，再投一次會取代上一張（舊照片的票數不保留）':''}</span></div>
+ ${API()?'':'<p class="sub">示範版：照片只存在你的手機，不會上傳。放到網站版就會送進主辦單位的後台。</p>'}
+ ${rulesHTML()}`);
+ const q=x=>m.querySelector(x),chk=()=>{q('#phs').disabled=closed||!(data&&q('#phk').checked&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q('#phe').value.trim()))},shut=()=>{closed=true;q('#pho').textContent='投稿已經截止，謝謝參與！可以到「桐花攝影賽」看照片、投票。';chk()};
+ if(closed)shut();else if(API())apiPhotos().then(j=>{if(j&&!j.phase.up)shut()});
+ q('#phf').onchange=async()=>{const f=q('#phf').files&&q('#phf').files[0];if(!f)return;q('#pho').textContent='處理照片中…';try{const o=await shrink(f);data=o.big;thumb=o.small;q('#phb').innerHTML=`<img src="${thumb}" alt="照片預覽">`;q('#pho').textContent=closed?'投稿已經截止':''}catch(e){data=null;q('#pho').textContent='這個檔案讀不出來，換一張試試'}chk()};
+ q('#phe').addEventListener('input',chk);q('#phk').addEventListener('change',chk);
+ q('#phs').onclick=async()=>{
+  if(q('#phs').disabled)return;q('#phs').disabled=true;
+  const id='p'+Date.now().toString(36)+rid(),cap=q('#phc').value.trim().slice(0,30),email=q('#phe').value.trim().slice(0,80),first=!had;
+  st.email=email;const set=()=>{st.photos[i]={id,t:Date.now(),cap};if(first){st.bag+=5;bagUI()}save();snow();if(view==='walk')walkView()};
+  try{await iput('p'+i,thumb)}catch(e){}
+  if(!API()){set();q('#pho').textContent=`投稿成功（示範版）${first?'，送你桐花 +5':''}`;return}
+  q('#pho').textContent='上傳中…請不要關掉這個畫面';
+  try{await fetch(API(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'photo',pid:st.id,name:st.name,id,si:i+1,cap,email,img:data})})}catch(e){q('#pho').textContent='上傳失敗，請確認網路後再按一次投稿';q('#phs').disabled=false;return}
+  q('#pho').textContent='已送出，確認中…';
+  for(const w of [1200,5000]){await new Promise(r=>setTimeout(r,w));const j=await apiPhotos();if(j&&Array.isArray(j.mine)&&j.mine.some(x=>x.id===id)){set();q('#pho').textContent=`投稿成功！${j.phase.review===false?'照片已經公開了':'工作人員審核後就會公開'}${first?'，送你桐花 +5':''}`;return}}
+  q('#pho').textContent='已送出，但還沒確認收到。等一下到「桐花攝影賽」看「你的投稿」有沒有這張，沒有的話再投一次。';q('#phs').disabled=false;
+ };
+}
+async function photoGallery(){
+ let flt=-1,draw=()=>{};
+ const m=openModal(`<span class="sub">桐你講 花開有聲</span><h2>桐花攝影賽</h2><p class="sub" id="gph">讀取照片中…</p><div class="mine" id="gmy"></div><div class="seg" id="gsg"></div><div class="phg" id="phg"></div><div id="gex"></div>${rulesHTML()}`);
+ const q=x=>m.querySelector(x),SL={'待審':'審核中','通過':'已公開','不通過':'沒通過審核'};
+ q('#gsg').innerHTML=[['-1','全部'],...SP.map((s,i)=>[String(i),s.n])].map(([v,t])=>`<button data-f="${v}" class="${v==='-1'?'on':''}">${t}</button>`).join('');
+ q('#gsg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=+b.dataset.f;q('#gsg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+ if(!API()){
+  const ks=Object.keys(st.photos).map(Number).sort((a,b)=>a-b);
+  q('#gph').textContent=ks.length?'示範版：這裡只看得到你自己的投稿。放到網站版後，會顯示大家通過審核的照片，桐花季結束時開放票選。':'示範版：還沒有投稿。到任一打卡點打卡後，按「拍照投稿」。';q('#gsg').hidden=true;
+  const it=[];for(const i of ks){let t=null;try{t=await iget('p'+i)}catch(e){}if(t)it.push(`<figure class="phi"><button class="pim" data-zl="${i}"><img src="${t}" alt="${esc(st.photos[i].cap||SP[i].n)}"></button><figcaption><b>${SP[i].n}</b>${st.photos[i].cap?`<span>${esc(st.photos[i].cap)}</span>`:''}<small>${esc(st.name)}</small></figcaption></figure>`)}
+  q('#phg').innerHTML=it.join('');q('#phg').onclick=async e=>{const b=e.target.closest('[data-zl]');if(b)zoom(b.querySelector('img').src,b.querySelector('img').alt)};return;
+ }
+ const j=await apiPhotos();if(!m.isConnected)return;
+ if(!j){q('#gph').textContent='讀不到照片，請確認網路後再試一次。';return}
+ draw=()=>{
+  const ph=PHS.phase,mine=new Set((PHS.mine||[]).map(x=>x.id)),left=Math.max(0,ph.lim-st.pv.length);
+  q('#gph').textContent=ph.res?'票選結果出爐！依得票數排列，得獎名單以主辦單位公告為準。':ph.vote?(PHS.can===false?'投票進行中。先到任一個賞桐點打卡，就能投票。':`投票進行中：每人 ${ph.lim} 票，你還有 ${left} 票。同一張只能投一次，不能投給自己。`):ph.up?`投稿進行中，已公開 ${PHS.rows.length} 張。桐花季結束後開放票選。`:'投稿已經截止，票選就快開始了。';
+  q('#gmy').innerHTML=(PHS.mine||[]).filter(x=>SL[x.st]).map(x=>`<span>你的投稿・${esc((SP[x.si-1]||{n:''}).n)}・${SL[x.st]}</span>`).join('');
+  const rows=PHS.rows.filter(r=>flt<0||r.si===flt+1);
+  q('#phg').innerHTML=rows.map((r,k)=>`<figure class="phi"><button class="pim" data-z="${esc(r.id)}"><img loading="lazy" src="${esc(r.img)}" alt="${esc(r.cap||r.sn)}"></button>${ph.res&&k<3?`<span class="rkb">${flt<0?'':'本站'}第 ${k+1} 名</span>`:''}<figcaption><b>${esc(r.sn)}</b>${r.cap?`<span>${esc(r.cap)}</span>`:''}<small>${esc(r.n)}${mine.has(r.id)?'（你）':''}</small></figcaption>${ph.res?`<span class="vc">♥ ${Number(r.v)||0}</span>`:ph.vote&&!mine.has(r.id)?`<button class="hv${st.pv.includes(r.id)?' on':''}" data-v="${esc(r.id)}" aria-label="投給這張" aria-pressed="${st.pv.includes(r.id)}">${st.pv.includes(r.id)?'♥':'♡'}</button>`:''}</figure>`).join('');
+  q('#gex').innerHTML=rows.length?'':`<p class="sub" style="text-align:center;margin:14px 0">${flt<0?'還沒有公開的照片。到任一打卡點打卡後，就能當第一個投稿的人。':'這個點還沒有公開的照片。'}</p>`;
+ };
+ q('#phg').onclick=e=>{
+  const z=e.target.closest('[data-z]');if(z){const r=PHS.rows.find(x=>x.id===z.dataset.z);if(r)zoom(r.img.replace(/sz=w\d+/,'sz=w1600'),`${r.sn}${r.cap?'・'+r.cap:''}・${r.n}`);return}
+  const b=e.target.closest('[data-v]');if(!b)return;const id=b.dataset.v,ph=PHS.phase;
+  if(!ph.vote||ph.res)return;if(PHS.can===false){toast('先到任一個打卡點打卡，才能投票');return}
+  if(st.pv.includes(id)){toast('這張已經投過了');return}if(st.pv.length>=ph.lim){toast(`${ph.lim} 票都投完了，謝謝你！`);return}
+  st.pv.push(id);save();apiPost('vote',{id});draw();toast(`投票成功！還有 ${Math.max(0,ph.lim-st.pv.length)} 票`);
+ };
+ draw();
 }
 
 /* ================= catch ================= */
@@ -592,11 +680,12 @@ function checkin(i){
  const m=openModal(`<span class="sub">第 ${i+1} 站・${s.c}</span><h2>${fr?`打卡成功！在${s.n}種下一棵大桐花樹`:s.n}</h2>${rew.length?`<div class="rw">${rew.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
  <p class="sub" style="margin-top:8px">${s.f}・${s.t}・<a href="${navUrl(s)}" target="_blank" rel="noopener">Google 地圖導航</a></p>
  <div class="task"><b>現場任務</b>${s.win?`<span class="win">雪白${r.n}・${s.win[2]}限定</span>`:''}<p>${s.task}</p><div id="tk">${done?taskDoneHTML(i):`<div class="row"><input id="tci" inputmode="numeric" maxlength="4" placeholder="任務碼" aria-label="任務碼"><button class="btn" id="tb">完成任務</button></div><p class="sub" id="tm" style="margin-top:6px">完成任務後，向現場人員或告示牌取得 4 位數任務碼，就會遇見雪白${r.n}。示範任務碼：${s.code}</p>`}</div></div>
+ <div class="task phtask"><b>攝影任務</b><span class="win">票選有獎</span><p><b>${s.pt}</b>　${s.pd}</p><div class="row"><button class="btn gold" id="phu">${st.photos[i]?'重新投稿':'拍照投稿'}</button><button class="btn ghost" id="phv">看大家的照片</button></div></div>
  ${lessonHTML(s.k,`請在地人當面教你念「${r.ph}」，再對照拼音`)}
  ${voiceHTML(i)}
  ${SITEG[i]?`<div class="rec" style="background:#fff8e6;border-color:#f2dc94"><b>身邊有人一起來嗎？</b><p class="sub">開一個房間，大家用自己的手機一起玩「${NG.find(x=>x.id===SITEG[i]).t}」，在這裡玩獎勵加倍。</p><div class="row"><button class="btn" id="pg">揪大家一起玩</button></div></div>`:''}
  <div class="row"><button class="btn ghost" id="meet">收服這裡的${r.n}</button><span class="sub">打卡站有機會遇到金色精靈</span></div>`);
- bindLesson(m,s.k);bindVoice(m,i);const pgb=m.querySelector('#pg');if(pgb)pgb.onclick=()=>{m.close();go('party');netOpen(mkCode(),true,SITEG[i])};
+ bindLesson(m,s.k);bindVoice(m,i);m.querySelector('#phu').onclick=()=>photoUp(i);m.querySelector('#phv').onclick=photoGallery;const pgb=m.querySelector('#pg');if(pgb)pgb.onclick=()=>{m.close();go('party');netOpen(mkCode(),true,SITEG[i])};
  m.querySelector('#meet').onclick=()=>{m.close();encounter({id:rid(),k:s.k,sh:Math.random()<(teamOn()?.5:.25)?'g':false},true)};
  if(done)bindWhite(m,i);
  else m.querySelector('#tb').onclick=()=>{const v=m.querySelector('#tci').value.trim();if(v!==s.code){m.querySelector('#tm').textContent='任務碼不對喔，再確認一次';return}st.tasks.push(i);save();snow();apiPost('checkin',{si:i+1,sn:s.n,kind:'完成任務'});m.querySelector('#tk').innerHTML=taskDoneHTML(i);bindWhite(m,i)};
@@ -663,6 +752,7 @@ function addFriend(id,b,name,pl){let f=st.friends.find(x=>x.id===id);if(!f){f={i
 function fromHash(){
  const h=location.hash.slice(1);if(!h)return;
  const rm=h.match(/^r-([A-Z0-9]{4})$/);if(rm){go('party');netOpen(rm[1],false);return}
+ if(h==='photo'){go('walk');photoGallery();return}
  let m=h.match(/^spot-(\d+)$/);if(m&&SP[+m[1]-1]){go('walk');checkin(+m[1]-1);return}
  if(st.seen[h])return;
  m=h.match(/^f-([a-z0-9]+)-([A-Zx])-([a-z0-9]+)-([0-9a-f]*)$/);
