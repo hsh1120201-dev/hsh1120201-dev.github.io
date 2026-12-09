@@ -558,10 +558,11 @@ function sitePtrs(){
   const v=st.visited.includes(o.i);
   if(o.dx>L&&o.dx<R&&o.dy>T-30&&o.dy<B+40){ // 已經在地圖範圍內：直接畫大桐花樹
    out+=`<g data-si="${o.i}" style="cursor:pointer"><circle cx="${o.dx}" cy="${o.dy-14}" r="24" fill="#fff" opacity=".001"/><use href="#bt" x="${o.dx}" y="${o.dy}"/><text x="${o.dx}" y="${o.dy+14}" text-anchor="middle" font-size="10" fill="#2e3858" stroke="#fff" stroke-width="3" paint-order="stroke">${o.i+1}・${o.s.n}</text></g>`;return}
-  let ang=Math.atan2(o.dy,o.dx),x,y;
-  for(let k=0;k<14;k++){const ux=Math.cos(ang),uy=Math.sin(ang),t=Math.min(ux>0?R/ux:ux<0?L/ux:1e9,uy>0?B/uy:uy<0?T/uy:1e9);x=ux*t;y=uy*t;if(placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>23))break;ang+=(k%2?-1:1)*(k+1)*.07}
+  const ang=Math.atan2(o.dy,o.dx),ux=Math.cos(ang),uy=Math.sin(ang),t=Math.min(ux>0?R/ux:ux<0?L/ux:1e9,uy>0?B/uy:uy<0?T/uy:1e9);
+  const x0=ux*t,y0=uy*t,horiz=Math.abs(y0-B)<.5||Math.abs(y0-T)<.5;let x=x0,y=y0;
+  for(let k=1;k<12&&!placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>24);k++){const off=(k%2?1:-1)*Math.ceil(k/2)*25;if(horiz)x=Math.max(L,Math.min(R,x0+off));else y=Math.max(T,Math.min(B,y0+off))}
   placed.push([x,y]);
-  const deg=Math.atan2(o.dy,o.dx)*180/Math.PI,lab=rank<2;
+  const deg=Math.atan2(o.dy,o.dx)*180/Math.PI,lab=rank===0||(rank===1&&placed.length>1&&Math.hypot(placed[0][0]-x,placed[0][1]-y)>110);
   out+=`<g data-si="${o.i}" style="cursor:pointer" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="16" fill="#fff" opacity=".001"/><g transform="rotate(${deg.toFixed(0)})"><path d="M17,0 L9,-5.5 L9,5.5Z" fill="#34406b"/></g><circle r="10" fill="${v?'#f2c443':'#fff'}" stroke="#34406b" stroke-width="1.6"/><text y="3.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="#34406b">${o.i+1}</text>${lab?`<text y="${x<-80||x>80?4:y<0?26:-15}" x="${x<-80?15:x>80?-15:0}" text-anchor="${x<-80?'start':x>80?'end':'middle'}" font-size="8.5" fill="#2e3858" stroke="#fff" stroke-width="2.6" paint-order="stroke">${o.s.n} ${fmtD(o.d)}</text>`:''}</g>`;
  });
  g.innerHTML=out;
