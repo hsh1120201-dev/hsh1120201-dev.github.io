@@ -254,6 +254,14 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .lmap .leaflet-control-attribution{margin-bottom:108px!important}
 .lpin{position:absolute;display:flex;align-items:center;gap:4px;white-space:nowrap}.lpin b{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #34406b;color:#34406b;font:700 13px/22px sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}.lpin.done b{background:#f2c443}.lpin span{font-size:12px;font-weight:700;color:#2e3858;background:rgba(255,255,255,.9);padding:2px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .lme{position:absolute;left:0;top:0;width:34px;display:flex;flex-direction:column;align-items:center}.lme svg{width:34px;height:32px;flex:none}.lme span{font-size:11px;font-weight:700;color:#fff;background:#e0607e;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.season{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}.season b{display:block;font-size:16px}.season span{display:block;color:var(--navy)}.hbtn{flex:none;min-height:44px!important;font-size:15px!important}
+.btn.big{min-height:52px!important;font-size:17px!important;padding:10px 26px!important;font-weight:700}
+.sub{font-size:15px}.tip{font-size:15px;line-height:1.7}.sinfo p{font-size:15px}.chip{font-size:14px}
+.mapbtn,.ovbtn{font-size:15px!important;min-height:44px!important}
+.dh2{display:flex;align-items:baseline;gap:10px;margin:14px 4px 6px}.dh2 b{font-family:"Noto Serif TC",serif;font-size:17px;color:var(--navy)}.dh2 span{font-size:15px;color:var(--mute)}
+ol.how{list-style:none;padding:0;margin:12px 0 8px;display:grid;gap:12px}ol.how li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.7);border:1px solid var(--edge);border-radius:18px;padding:12px}ol.how .hi{flex:none;width:58px;height:58px;display:grid;place-items:center}ol.how .hi svg{width:58px;height:58px}ol.how b{font-size:17px;color:var(--navy)}ol.how p{margin:4px 0 0;font-size:15px;line-height:1.65;color:var(--ink)}
+[hidden]{display:none!important}
+.season{flex-wrap:nowrap!important}.mapbtn,.ovbtn{bottom:74px!important}.lmap .leaflet-control-attribution{margin-bottom:122px!important}
 </style>
 
 <script>
@@ -424,7 +432,7 @@ let demoT;
 function stopGps(){if(gpsId!==null){navigator.geolocation.clearWatch(gpsId);gpsId=null}if(walking==='gps')walking=null}
 function toggleGps(){
  if(walking==='gps'){stopGps();walkView();return}
- if(!navigator.geolocation){toast('這個裝置不支援定位，請用示範散步');return}
+ if(!navigator.geolocation){toast(DEMO?'這個裝置不支援定位，請用示範散步':'這個裝置不支援定位');return}
  if(walking==='demo'){clearInterval(demoT)}
  walking='gps';gpsOrigin=null;walkView();toast('正在取得定位…');
  gpsId=navigator.geolocation.watchPosition(p=>{
@@ -432,11 +440,11 @@ function toggleGps(){
   if(!gpsOrigin){gpsOrigin={la,lo,x:st.pos.x,y:st.pos.y};st.geo={...gpsOrigin};toast('定位成功，開始散步！');if(realOK()&&!st.real){st.real=true;save();if(view==='walk')walkView()}else if(view==='walk')updMap();return}
   const x=gpsOrigin.x+(lo-gpsOrigin.lo)*111320*Math.cos(gpsOrigin.la*Math.PI/180),y=gpsOrigin.y-(la-gpsOrigin.la)*110540,d=Math.hypot(x-st.pos.x,y-st.pos.y);
   if(d<2)return;if(d<150){st.head=Math.atan2(y-st.pos.y,x-st.pos.x);moved(d)}st.pos.x=x;st.pos.y=y;if(view==='walk')updMap();
- },()=>{stopGps();walkView();toast('無法取得定位，可以先用示範散步')},{enableHighAccuracy:true,maximumAge:2000});
+ },()=>{stopGps();walkView();toast(DEMO?'無法取得定位，可以先用示範散步':'沒有取得定位。請到手機設定允許這個網頁使用位置，再按一次「開始散步」')},{enableHighAccuracy:true,maximumAge:2000});
 }
 
 /* ================= 真實地圖（Leaflet + CARTO 底圖） ================= */
-let LM=null,leafP=null;
+let LM=null,leafP=null,autoReal=false;
 const realOK=()=>!INART;
 function leaflet(){if(window.L&&L.map)return Promise.resolve(L);if(leafP)return leafP;leafP=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';sc.onload=()=>window.L&&L.map?res(L):rej(new Error('leaflet'));sc.onerror=()=>{leafP=null;rej(new Error('leaflet'))};document.head.appendChild(sc)});return leafP}
 function posLL(){const g=st.geo;if(!g)return null;return {la:g.la-(st.pos.y-g.y)/110540,lo:g.lo+(st.pos.x-g.x)/(111320*Math.cos(g.la*Math.PI/180))}}
@@ -519,7 +527,7 @@ function eggsUI(){
  el.querySelectorAll('.ready').forEach(b=>b.onclick=()=>hatch(b.dataset.e));
 }
 function walkView(){
- $('view').innerHTML=`<div class="fadein"><div class="season glass"><b>桐花季現場限定</b><span>雪白版精靈只在打卡站出現，要親自完成現場任務才遇得到；金色精靈也只在打卡站出沒。</span></div><div class="map" id="map">
+ $('view').innerHTML=`<div class="fadein"><div class="season glass"><div><b>怎麼玩</b><span>走路收精靈 → 到打卡點完成任務 → 遇見限定精靈</span></div><button class="btn ghost hbtn" id="howb">看說明</button></div><div class="map" id="map">
   <div id="lmap" class="lmap" hidden></div>
   <svg viewBox="-120 -200 240 320" id="wsvg" aria-label="散步地圖">
    <defs><linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd3f0"/><stop offset="1" stop-color="#eeeaf7"/></linearGradient></defs>
@@ -535,16 +543,18 @@ function walkView(){
   <button class="btn ghost ovbtn" id="ovb">看全部打卡點</button>
   <div class="tall" id="tall"><span id="tallv"></span><p class="tnote">${gpsLL?'':'開 GPS 或「真實地圖」後，會標出你在哪裡。'}點打卡點可以看介紹</p></div>
   ${realOK()?`<button class="btn ghost mapbtn" id="real" aria-pressed="${!!st.real}">${st.real?'換回插畫地圖':'看我在哪・真實地圖'}</button>`:''}
-  <div class="ctl"><button class="btn${walking==='demo'?' gold':''}" id="demo">${walking==='demo'?'停下來休息':'示範散步'}</button><button class="btn ghost" id="gps">${walking==='gps'?'停止 GPS':'用 GPS 真的走'}</button></div>
+  <div class="ctl">${DEMO?`<button class="btn${walking==='demo'?' gold':''}" id="demo">${walking==='demo'?'停下來休息':'示範散步'}</button>`:''}<button class="btn ${walking==='gps'?'ghost':DEMO?'ghost':'gold big'}" id="gps">${walking==='gps'?'停止散步':'開始散步（開啟定位）'}</button></div>
  </div>
+ <div class="dh2"><b>桐果</b><span>走路累積距離，桐果就會孵出一隻精靈</span></div>
  <div class="eggs" id="eggs"></div>
- <p class="tip">點地圖上的精靈就能收服（要在虛線圈裡，約 60 公尺內）。每走 6 公尺開一朵桐花，每 60 公尺撿到一朵桐花。開著 GPS 走到賞桐點 300 公尺內，地圖上方會出現打卡按鈕；也可以掃現場的 QR 碼打卡。</p>
+ <p class="tip">點地圖上的精靈就能收服（要在虛線圈裡）。走路會撿到桐花，丟桐花才能收服精靈。走到打卡點附近，地圖上方會出現打卡按鈕；也可以用手機相機掃現場的 QR 碼打卡。</p>
  ${sitesHTML()}${photoCardHTML()}</div>`;
  if(LM){try{LM.remove()}catch(e){}LM=null}
  lastRender=null;updMap();if(st.real&&realOK())realInit();
+ else if(realOK()&&!DEMO&&!autoReal&&navigator.permissions){autoReal=true;navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted'&&!st.real&&view==='walk')toggleReal()}).catch(()=>{})}
 
  OV=false;$('ovb').onclick=()=>OV?ovOff():ovOn();
- $('demo').onclick=toggleDemo;$('gps').onclick=toggleGps;bindSites();if($('real'))$('real').onclick=toggleReal;
+ if($('demo'))$('demo').onclick=toggleDemo;$('howb').onclick=howTo;$('gps').onclick=toggleGps;bindSites();if($('real'))$('real').onclick=toggleReal;
  $('wsvg').addEventListener('click',e=>{const sp=e.target.closest('[data-si]');if(sp){goSite(+sp.dataset.si);return}const sg=e.target.closest('[data-s]');if(sg){checkin(+sg.dataset.s);return}const g=e.target.closest('[data-w]');if(!g)return;const w=st.wild.find(x=>x.id===g.dataset.w);if(!w)return;const d=Math.hypot(w.x-st.pos.x,w.y-st.pos.y);if(d>60){toast(`再走近一點，還差 ${Math.round(d-60)} 公尺`);return}encounter(w)});
 }
 
@@ -587,8 +597,8 @@ function sitesHTML(){
  return `<div class="glass card" id="sites"><h3>${SP.length} 個免門票賞桐打卡點</h3><p class="sub">已打卡 ${n} / ${SP.length}。到現場掃 QR 碼或開 GPS 走到附近就能打卡，每個點都有現場任務、雪白版精靈和一句客語。按散步地圖右下角的「看全部打卡點」可以看位置。</p>
  <details class="qr"><summary>看 ${SP.length} 個打卡點分布圖</summary><div class="tmap2">${distSVG()}</div></details>
 
- <div class="sts">${SP.map((s,i)=>{const v=st.visited.includes(i);return `<div class="stn${v?' done':''}"><div class="no">${i+1}</div><div class="sinfo"><h3>${s.n}</h3><p>${s.c}・${s.t}</p><p>${s.f}</p><p>站上精靈：${P[s.k].n}${st.tasks.includes(i)?'・任務完成':''}</p><p>攝影題目：${s.pt}${st.photos[i]?'・已投稿':''}</p></div><div class="sbtn"><a class="btn ghost" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a><button class="btn${v?' ghost':''}" data-ci="${i}">${v?'再看一次':'打卡（示範）'}</button></div></div>`}).join('')}</div>
- <p class="sub" style="margin-top:8px">「打卡（示範）」是簡報展示用；正式版建議只開放現場掃 QR 碼或 GPS 打卡。</p>
+ <div class="sts">${SP.map((s,i)=>{const v=st.visited.includes(i);return `<div class="stn${v?' done':''}"><div class="no">${i+1}</div><div class="sinfo"><h3>${s.n}</h3><p>${s.c}・${s.t}</p><p>${s.f}</p><p>站上精靈：${P[s.k].n}${st.tasks.includes(i)?'・任務完成':''}</p><p>攝影題目：${s.pt}${st.photos[i]?'・已投稿':''}</p></div><div class="sbtn"><a class="btn ghost" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a><button class="btn${v?' ghost':''}" data-ci="${i}"${!v&&!DEMO?' hidden':''}>${v?'再看一次':'打卡（示範）'}</button>${!v&&!DEMO?'<span class="sub">到現場掃 QR 碼打卡</span>':''}</div></div>`}).join('')}</div>
+${DEMO?'<p class="sub" style="margin-top:8px">「打卡（示範）」是簡報展示用，正式版只能在現場掃 QR 碼或開定位打卡。</p>':''}
 </div>`;
 }
 function bindSites(){
@@ -764,6 +774,7 @@ function hatch(eid){
  };eg.onclick=hit;eg.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();hit()}};
 }
 const INART=!!(window.claude&&window.claude.use);
+const DEMO=INART||/[?&]demo=1/.test(location.search); // 簡報展示用：網址加 ?demo=1 才顯示示範按鈕
 const API=()=>(!INART&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SHEET_API))?SHEET_API:'';
 function apiPost(type,data){const u=API();if(!u)return;try{fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type,pid:st.id,name:st.name,...data})}).catch(()=>{})}catch(e){}}
 async function apiBoard(game){const u=API();if(!u)return null;try{const r=await fetch(`${u}?action=board&game=${encodeURIComponent(game)}`);const j=await r.json();return j&&j.ok&&Array.isArray(j.rows)?j.rows:null}catch(e){return null}}
@@ -1288,6 +1299,17 @@ function nGrind(S){
  requestAnimationFrame(loop);
 }
 /* ================= character select ================= */
+function howTo(){
+ const m=openModal(`<span class="sub">第一次玩？三步驟就上手</span><h2>怎麼玩桐仔精靈</h2>
+ <ol class="how">
+ <li><div class="hi">${sprite(st.me||'T')}</div><div><b>1　走路收精靈</b><p>按「開始散步」開啟定位，真的走起來。路上會遇到精靈，點牠、丟桐花就能收服。走路還會撿到桐花，並讓「桐果」孵出新精靈。</p></div></li>
+ <li><div class="hi"><svg viewBox="-20 -52 40 58"><use href="#bt"/></svg></div><div><b>2　到打卡點完成任務</b><p>到 ${SP.length} 個免門票賞桐點，用手機相機掃現場的 QR 碼打卡；再依照現場任務拍一張照片，系統會自動檢查。</p></div></li>
+ <li><div class="hi">${sprite(SP[0].k,'w')}</div><div><b>3　遇見限定精靈</b><p>任務通過，會遇見只在現場出現的「雪白版」精靈；打卡點還有機會遇到更稀有的「金色版」。</p></div></li>
+ </ol>
+ <p class="sub">還可以學客語、和朋友一起玩小遊戲、參加桐花攝影賽。</p>
+ <div class="row"><button class="btn gold big" id="hgo">開始玩</button></div>`);
+ m.querySelector('#hgo').onclick=()=>m.close();
+}
 function pickChar(first){
  const g=shell(first?'選擇你的桐仔精靈':'更換角色',first?'牠就是你，會陪你走完整個桐花季':'換一隻精靈當你的角色');
  if(first)g.querySelector('.x').hidden=true;
@@ -1304,7 +1326,7 @@ function pickChar(first){
   g.body.querySelector('#goo').onclick=()=>{
    const v=g.body.querySelector('#nm0').value.trim().slice(0,10);if(v)st.name=v;
    st.me=sel;apiPost('player',{me:P[sel].n});if(!st.caught[sel])addCaught(sel,false);st.party=st.party.filter(x=>x!==sel);save();
-   g.remove();snow();go(first?'walk':view);toast(`${P[sel].n}「${P[sel].ph}」出發囉！`);if(first)fromHash();
+   g.remove();snow();go(first?'walk':view);toast(`${P[sel].n}「${P[sel].ph}」出發囉！`);if(first){if(/^#(spot|r-|f-|g-|t-)/.test(location.hash))fromHash();else howTo()}
   };
  };
  render();
