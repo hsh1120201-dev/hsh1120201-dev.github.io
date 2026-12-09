@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>桐仔精靈 走路種花</title>
-<meta name="claude:search" content="「桐仔精靈」走路收集型手機小遊戲，桐花祭主視覺風格：淡藍到淡紫粉漸層、半透明細線紋理的白色油桐花與金黃花蕊。開始前先從六隻精靈中選一隻當自己的角色，在插畫地圖上散步，走過的路一路開出桐花，收服的精靈排成一列跟在身後；點野生精靈進入縮圈丟桐花的收服小遊戲，桐果走滿距離可孵化，「同樂」分頁可以建立房間，朋友各用自己的手機連線一起玩搶接五月雪、客語快問快答、同心擂茶，也有一支手機輪流玩的擂茶接力和雙人接桐花。小遊戲有排行榜，失敗時學會一句客語才能再挑戰。步道打卡站掃 QR 碼補給、完成現場任務遇見現場限定的雪白版精靈、錄下自己念的客語種成聲音桐花。可用好友碼互加好友、每天互送賞桐明信片、發起揪團獲得團隊加成。類似散步收集與抓怪手機遊戲。">
+<meta name="claude:search" content="「桐仔精靈」走路收集型手機小遊戲，桐花祭主視覺風格：淡藍到淡紫粉漸層、半透明細線紋理的白色油桐花與金黃花蕊。開始前先從六隻精靈中選一隻當自己的角色，在插畫地圖上散步，走過的路一路開出桐花，收服的精靈排成一列跟在身後；點野生精靈進入縮圈丟桐花的收服小遊戲，桐果走滿距離可孵化，「同樂」分頁可以建立房間，朋友各用自己的手機連線一起玩搶接五月雪、客語快問快答、同心擂茶，也有一支手機輪流玩的擂茶接力和雙人接桐花。小遊戲有排行榜，失敗時學會一句客語才能再挑戰。苗栗、新竹、南投、嘉義、臺中 8 個賞桐打卡點掃 QR 碼或 GPS 打卡補給、完成現場任務遇見現場限定的雪白版精靈、錄下自己念的客語種成聲音桐花。可用好友碼互加好友、每天互送賞桐明信片、發起揪團獲得團隊加成。類似散步收集與抓怪手機遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -176,6 +176,15 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .qz2{position:absolute;inset:44px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 16px;text-align:center;gap:4px;overflow:auto}
 .qz2 .ph{font-family:"Noto Serif TC",serif;font-size:clamp(36px,10vw,50px);letter-spacing:.12em;color:var(--ink)}.qz2 .py{font-size:18px;color:#8a6a10}
 .qz2 .opts{width:100%;max-width:400px;display:grid;gap:8px;margin-top:6px}.opt2{min-height:54px;border-radius:16px;border:1px solid #d7dcf2;background:#fff;color:var(--ink);font-size:17px}.opt2.ok{background:#e4f3dc;border-color:#7fb36a}.opt2.no{background:#fbe3e3;border-color:#d98b8b}
+.tmap{border-radius:20px;overflow:hidden;border:1px solid var(--edge);margin:10px 0 12px;max-width:420px;margin-inline:auto}.tmap svg{display:block;width:100%;height:auto}
+.sts{display:grid;gap:10px;margin-top:4px}
+.stn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid var(--edge);transition:box-shadow .3s}
+.stn .no{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed #8d96c4;font-family:"Noto Serif TC",serif;color:var(--navy)}
+.stn.done .no{background:var(--gold2);border:0;color:var(--ink)}
+.stn h3{font-size:18px;letter-spacing:.06em;margin:0}.stn .sinfo p{color:var(--mute);font-size:14px}
+.stn .sinfo{grid-column:2;grid-row:1/span 2}.stn .sinfo p{margin:2px 0 0}.stn .sbtn{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.stn .sbtn .btn{min-height:42px;padding:6px 16px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+#sites .stn{grid-template-columns:40px minmax(0,1fr)}#sites .stn .no{grid-row:1}
+.stn.flash{box-shadow:0 0 0 3px var(--gold2)}
 .note{margin-top:14px;font-size:13px;color:var(--mute)}
 /* modal & catch */
 .modal{position:fixed;inset:0;background:rgba(60,70,130,.35);display:grid;place-items:center;z-index:8;padding:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -252,13 +261,18 @@ let QB=[["承蒙你", "siinˇ mungˇ ngiˇ", "謝謝你", "thx"], ["恁仔細", 
 const MEAN={L:'吃飽了沒？',H:'好漂亮！',S:'慢慢走、路上小心',N:'謝謝你、承蒙照顧',G:'走，出去玩吧！',T:'謝謝，你真細心'},THX=['N','T'];
 const TN={'11':'低平','24':'低升','31':'中降','55':'高平','5':'短促高','2':'短促低'};
 const SP=[
- {n:'伯公廟登山口',k:'S',x:0,y:-60,code:'1827',task:'向伯公廟的伯公打聲招呼，跟同行的人說一句「慢慢行」，拍一張出發照。'},
- {n:'奉茶亭',k:'T',x:70,y:-190,code:'2046',win:[5,9,'清晨 5–9 點'],task:'喝一杯奉茶，在茶亭裡找到寫著「奉茶」的木牌，牌子上有任務碼。'},
- {n:'擂茶小站',k:'L',x:-50,y:-320,code:'3318',task:'親手磨一缽擂茶，和大家分著吃，店家會告訴你任務碼。'},
- {n:'花布手作攤',k:'H',x:60,y:-450,code:'4502',task:'用花布和落花做一張賞桐小卡，送給同行的人。'},
- {n:'五月雪觀景台',k:'G',x:-40,y:-590,code:'5129',win:[16,19,'傍晚 4–7 點'],task:'跟在地阿伯學唱一句山歌，唱完他會告訴你任務碼。'},
- {n:'老夥房',k:'N',x:90,y:-720,code:'6731',task:'坐下來，聽阿婆講一個老夥房的故事。'}
+ {n:'臺灣客家文化館',c:'苗栗縣銅鑼鄉',t:'免費入園',f:'室內特展＋好客公園步道，設施最完善',k:'N',la:24.462385,lo:120.771245,code:'1827',task:'逛一圈特展，找到展場裡的客家藍衫，再到好客公園步道走一段。服務台會告訴你任務碼。'},
+ {n:'卓也小屋',c:'苗栗縣三義鄉',t:'需購票（可折抵消費）',f:'藍染工坊、穀倉建築與池畔桐花景致',k:'H',la:24.391006,lo:120.795558,code:'2046',task:'到藍染工坊看看染布，再到池畔找一棵你覺得最美的桐花樹拍照。'},
+ {n:'歇心茶樓',c:'新竹縣峨眉鄉',t:'免費入園（用餐另計）',f:'獅頭山百年古道入口，百年老屋品茶賞花',k:'T',la:24.655323,lo:121.024325,code:'3318',win:[10,12,'上午 10–12 點'],task:'在百年老屋泡一壺茶，從獅頭山古道入口眺望滿山桐花。'},
+ {n:'馬武督探索森林',c:'新竹縣關西鎮',t:'需購票',f:'綠光森林取景地、瀑布與柳杉桐花林',k:'S',la:24.767851,lo:121.281366,code:'4502',task:'走進綠光森林，找到瀑布，數一數柳杉林裡藏了幾棵桐花樹。'},
+ {n:'桐花樂活公園',c:'苗栗縣銅鑼鄉',t:'免費入園（停車收費）',f:'傳統客家大院三合院搭配滿山桐花',k:'L',la:24.489911,lo:120.778865,code:'5129',task:'在客家三合院前，和同行的人拍一張「滿山五月雪」合照。'},
+ {n:'牛耳藝術渡假村',c:'南投縣埔里鎮',t:'需購票（可折抵消費）',f:'高大老油桐樹群、石雕藝術與大草皮',k:'G',la:23.965675,lo:120.943272,code:'6731',win:[15,18,'下午 3–6 點'],task:'在老油桐樹群下找一座石雕，對著它唱一句山歌。'},
+ {n:'幸福山丘',c:'嘉義市東區',t:'免費入園',f:'空中步道平視桐花樹冠、人氣烘焙咖啡',k:'L',la:23.499242,lo:120.477971,code:'7264',task:'走上空中步道，和桐花樹冠一樣高，找到最高的那一朵。'},
+ {n:'東勢客家文化園區',c:'臺中市東勢區',t:'免費入園',f:'結合東豐自行車綠廊，適合單車賞桐',k:'G',la:24.257652,lo:120.831865,code:'8350',task:'騎一段東豐自行車綠廊，數一數沿路看到幾棵桐花樹。'}
 ];
+const hav=(a,b,c,d)=>{const R=6371000,t=Math.PI/180,x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const navUrl=s=>`https://www.google.com/maps/search/?api=1&query=${s.la},${s.lo}`;
+let gpsLL=null;
 const BASE=(window.claude&&window.claude.use)?'https://claude.ai/artifact/D8bdE99m29NRc1ApAH9dBW':location.href.split('#')[0];
 /* 後台：Google 試算表 Apps Script 網頁應用程式網址（https://script.google.com/macros/s/…/exec），留空就只存在手機裡 */
 const SHEET_API='https://script.google.com/macros/s/AKfycbzEgKxWidiWxU4-x-bunsvo6P6gU2h1HralBscJgY6zqAUoUWL-uqnorruPsd2N4zMB/exec';
@@ -273,7 +287,7 @@ const fmtD=m=>m>=1000?(m/1000).toFixed(2)+' 公里':Math.round(m)+' 公尺';
 /* ================= state ================= */
 function fresh(){const id=rid();return {v:2,id,name:'旅人'+id.slice(0,4).toUpperCase(),bag:20,caught:{},party:[],dist:0,planted:0,pos:{x:0,y:40},head:-Math.PI/2,trail:[],visited:[],eggs:[{id:rid(),need:150,prog:0}],tasks:[],voices:[],games:{},board:{},learn:0,friends:[],inbox:[],seen:{},sent:{},team:null,wild:[],hatched:0}}
 let st;try{st=JSON.parse(localStorage.getItem('tungzai-walk'))}catch(e){}
-if(!st||st.v!==2)st=fresh();if(!st.tasks)st.tasks=[];if(!st.voices)st.voices=[];if(!st.games)st.games={};if(!st.board)st.board={};if(!st.learn)st.learn=0;
+if(!st||st.v!==2)st=fresh();if(!st.tasks)st.tasks=[];if(!st.voices)st.voices=[];if(st.sv!==2){st.sv=2;st.visited=[];st.tasks=[];st.voices=[];st.trees=[]}if(!st.trees)st.trees=[];if(!st.games)st.games={};if(!st.board)st.board={};if(!st.learn)st.learn=0;
 let saveT=null;const flush=()=>{saveT=null;try{localStorage.setItem('tungzai-walk',JSON.stringify(st))}catch(e){}};const save=()=>{if(!saveT)saveT=setTimeout(flush,400)};addEventListener('pagehide',flush);
 const teamOn=()=>st.team&&Date.now()<st.team.until;
 let view='walk',walking=null,gpsId=null,gpsOrigin=null,acc={trail:0,spawn:0,flower:0},lastRender=null;
@@ -360,10 +374,10 @@ function addEgg(need){if(st.eggs.length>=3)return false;st.eggs.push({id:rid(),n
 function pickK(near){if(near&&Math.random()<.5)return near;return KEYS[Math.floor(Math.random()*KEYS.length)]}
 
 /* ================= walking ================= */
-function nearStation(){let best=null;SP.forEach((s,i)=>{const d=Math.hypot(s.x-st.pos.x,s.y-st.pos.y);if(!best||d<best.d)best={i,d}});return best}
+function nearStation(){if(!gpsLL)return null;let best=null;SP.forEach((s,i)=>{const d=hav(gpsLL.la,gpsLL.lo,s.la,s.lo);if(!best||d<best.d)best={i,d}});return best}
 function spawn(force){
  if(st.wild.length>=4&&!force)return;
- const ns=nearStation(),near=ns&&ns.d<150?SP[ns.i].k:null,a=st.head+(Math.random()-.5)*1.8,d=50+Math.random()*60;
+ const ns=nearStation(),near=ns&&ns.d<2000?SP[ns.i].k:null,a=st.head+(Math.random()-.5)*1.8,d=50+Math.random()*60;
  st.wild.push({id:rid(),k:pickK(near),sh:false,x:st.pos.x+Math.cos(a)*d,y:st.pos.y+Math.sin(a)*d});
 }
 function moved(d){
@@ -376,10 +390,7 @@ function moved(d){
  save();
 }
 function demoStep(){
- const tgt=SP.find((s,i)=>!st.visited.includes(i));let h=st.head;
- if(tgt){let want=Math.atan2(tgt.y-st.pos.y,tgt.x-st.pos.x),diff=Math.atan2(Math.sin(want-h),Math.cos(want-h));h+=Math.max(-.18,Math.min(.18,diff))}
- h+=(Math.random()-.5)*.35;st.head=h;const step=2.4;st.pos.x+=Math.cos(h)*step;st.pos.y+=Math.sin(h)*step;moved(step);
- const ns=nearStation();if(ns&&ns.d<22&&!st.visited.includes(ns.i)){clearInterval(demoT);walking=null;if(view==='walk'){walkView();toast(`到了「${SP[ns.i].n}」，點上方按鈕打卡`)}return}
+ let h=st.head+(Math.random()-.5)*.35;h+=Math.sin(Date.now()/9000)*.04;st.head=h;const step=2.4;st.pos.x+=Math.cos(h)*step;st.pos.y+=Math.sin(h)*step;moved(step);
  if(view==='walk')updMap();
 }
 function toggleDemo(){
@@ -395,7 +406,7 @@ function toggleGps(){
  if(walking==='demo'){clearInterval(demoT)}
  walking='gps';gpsOrigin=null;walkView();toast('正在取得定位…');
  gpsId=navigator.geolocation.watchPosition(p=>{
-  const {latitude:la,longitude:lo,accuracy:ac}=p.coords;if(ac>60)return;
+  const {latitude:la,longitude:lo,accuracy:ac}=p.coords;if(ac>60)return;gpsLL={la,lo};
   if(!gpsOrigin){gpsOrigin={la,lo,x:st.pos.x,y:st.pos.y};toast('定位成功，開始散步！');return}
   const x=gpsOrigin.x+(lo-gpsOrigin.lo)*111320*Math.cos(gpsOrigin.la*Math.PI/180),y=gpsOrigin.y-(la-gpsOrigin.la)*110540,d=Math.hypot(x-st.pos.x,y-st.pos.y);
   if(d<2)return;if(d<150){st.head=Math.atan2(y-st.pos.y,x-st.pos.x);moved(d)}st.pos.x=x;st.pos.y=y;if(view==='walk')updMap();
@@ -425,23 +436,20 @@ function worldHTML(){
   if(seg.length>1)g+=`<polyline points="${seg.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><polyline points="${seg.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${teamOn()?'#f2c443':'#d6dbf3'}" stroke-width="1.4" stroke-dasharray="3 4" opacity=".9"/>`;
   tr.forEach((p,i)=>{if(inV(p[0],p[1]))g+=`<use href="#mf" transform="translate(${p[0]+((i*7)%5)-2},${p[1]+((i*11)%5)-2}) rotate(${(i*47)%72}) scale(.8)"/>`});
  }
- SP.forEach((s,i)=>{
-  if(!inV(s.x,s.y,40))return;const v=st.visited.includes(i);
-  g+=`<g data-s="${i}" style="cursor:pointer"><circle cx="${s.x}" cy="${s.y-14}" r="22" fill="#fff" opacity=".001"/>`+(v?`<use href="#bt" x="${s.x}" y="${s.y}"/>`:`<circle cx="${s.x}" cy="${s.y}" r="13" fill="#fff" fill-opacity=".85" stroke="#7f88b8" stroke-width="1.4" stroke-dasharray="4 3"/><circle class="pulse" cx="${s.x}" cy="${s.y}" r="20" fill="none" stroke="#f2c443" stroke-width="1.4"/><text x="${s.x}" y="${s.y+4.5}" text-anchor="middle" font-size="12" fill="#2e3858" font-family="'Noto Serif TC',serif">${i+1}</text>`);
-  g+=`<text x="${s.x}" y="${s.y+(v?14:28)}" text-anchor="middle" font-size="10" fill="#2e3858" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="'Noto Serif TC',serif" letter-spacing="1">${SP[i].n}</text>${st.voices.includes(i)?`<g transform="translate(${s.x+15},${s.y-44})"><circle r="7.5" fill="#f2c443" stroke="#fff"/><text y="3.8" text-anchor="middle" font-size="10" fill="#2e3858">♪</text></g>`:''}</g>`;
- });
+ st.trees.forEach(t=>{if(!inV(t.x,t.y,40))return;const sp=SP[t.i];if(!sp)return;
+  g+=`<g data-s="${t.i}" style="cursor:pointer"><circle cx="${t.x}" cy="${t.y-14}" r="22" fill="#fff" opacity=".001"/><use href="#bt" x="${t.x}" y="${t.y}"/><text x="${t.x}" y="${t.y+14}" text-anchor="middle" font-size="10" fill="#2e3858" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="'Noto Serif TC',serif" letter-spacing="1">${sp.n}</text>${st.voices.includes(t.i)?`<g transform="translate(${t.x+15},${t.y-44})"><circle r="7.5" fill="#f2c443" stroke="#fff"/><text y="3.8" text-anchor="middle" font-size="10" fill="#2e3858">♪</text></g>`:''}</g>`});
  st.wild.forEach(w=>{if(inV(w.x,w.y))g+=`<g data-w="${w.id}" style="cursor:pointer"><circle cx="${w.x}" cy="${w.y-6}" r="16" fill="#fff" opacity=".001"/>${w.sh?`<circle class="pulse" cx="${w.x}" cy="${w.y-8}" r="15" fill="#ffe9a8" opacity=".6"/>`:''}<use class="bob" href="#sp-${w.k}${w.sh?'s':''}" x="${w.x-13}" y="${w.y-24}" width="26" height="25"/></g>`});
  st.party.filter(k=>k!==st.me).slice(0,5).forEach((k,i)=>{const p=tr[tr.length-2-i*2];if(p)g+=`<use class="bob" style="animation-delay:-${i*.2}s" href="#sp-${k}" x="${p[0]-8}" y="${p[1]-15}" width="16" height="15"/>`});
  return g;
 }
 function updMap(){
  const wg=$('wg');if(!wg)return;
- const p=st.pos;if(!lastRender||Math.hypot(p.x-lastRender.x,p.y-lastRender.y)>3||lastRender.n!==st.wild.length+st.visited.length*10+st.party.length*100){$('wgc').innerHTML=worldHTML();lastRender={x:p.x,y:p.y,n:st.wild.length+st.visited.length*10+st.party.length*100}}
+ const p=st.pos;if(!lastRender||Math.hypot(p.x-lastRender.x,p.y-lastRender.y)>3||lastRender.n!==st.wild.length+st.trees.length*10+st.party.length*100){$('wgc').innerHTML=worldHTML();lastRender={x:p.x,y:p.y,n:st.wild.length+st.trees.length*10+st.party.length*100}}
  wg.style.transform=`translate(${-p.x}px,${-p.y}px)`;
  $('me-dir').setAttribute('transform',`rotate(${st.head*180/Math.PI+90})`);
  $('hd1').textContent=`已走 ${fmtD(st.dist)}`;$('hd2').textContent=`種下 ${st.planted} 朵花`;
  const ns=nearStation(),ar=$('arrive');
- if(ns&&ns.d<35&&!st.visited.includes(ns.i)){ar.hidden=false;ar.textContent=`抵達「${SP[ns.i].n}」・點我打卡`;ar.onclick=()=>checkin(ns.i)}else ar.hidden=true;
+ if(ns&&ns.d<300&&!st.visited.includes(ns.i)){ar.hidden=false;ar.textContent=`抵達「${SP[ns.i].n}」・點我打卡`;ar.onclick=()=>checkin(ns.i)}else ar.hidden=true;
  eggsUI();
 }
 function eggsUI(){
@@ -465,10 +473,43 @@ function walkView(){
   <div class="ctl"><button class="btn${walking==='demo'?' gold':''}" id="demo">${walking==='demo'?'停下來休息':'示範散步'}</button><button class="btn ghost" id="gps">${walking==='gps'?'停止 GPS':'用 GPS 真的走'}</button></div>
  </div>
  <div class="eggs" id="eggs"></div>
- <p class="tip">點地圖上的精靈就能收服（要在虛線圈裡，約 60 公尺內）；點打卡站可以看現場任務和你種的聲音桐花。每走 6 公尺開一朵桐花，每 60 公尺撿到一朵桐花。示範路線、站名與任務皆為範例。</p></div>`;
+ <p class="tip">點地圖上的精靈就能收服（要在虛線圈裡，約 60 公尺內）。每走 6 公尺開一朵桐花，每 60 公尺撿到一朵桐花。開著 GPS 走到賞桐點 300 公尺內，地圖上方會出現打卡按鈕；也可以掃現場的 QR 碼打卡。</p>
+ ${sitesHTML()}</div>`;
  lastRender=null;updMap();
- $('demo').onclick=toggleDemo;$('gps').onclick=toggleGps;
- $('wsvg').addEventListener('click',e=>{const sg=e.target.closest('[data-s]');if(sg){checkin(+sg.dataset.s,true);return}const g=e.target.closest('[data-w]');if(!g)return;const w=st.wild.find(x=>x.id===g.dataset.w);if(!w)return;const d=Math.hypot(w.x-st.pos.x,w.y-st.pos.y);if(d>60){toast(`再走近一點，還差 ${Math.round(d-60)} 公尺`);return}encounter(w)});
+ $('demo').onclick=toggleDemo;$('gps').onclick=toggleGps;bindSites();
+ $('wsvg').addEventListener('click',e=>{const sg=e.target.closest('[data-s]');if(sg){checkin(+sg.dataset.s);return}const g=e.target.closest('[data-w]');if(!g)return;const w=st.wild.find(x=>x.id===g.dataset.w);if(!w)return;const d=Math.hypot(w.x-st.pos.x,w.y-st.pos.y);if(d>60){toast(`再走近一點，還差 ${Math.round(d-60)} 公尺`);return}encounter(w)});
+}
+
+
+/* ================= 8 賞桐打卡點 ================= */
+const LON0=120.38,LON1=121.36,LAT0=24.84,LAT1=23.44,SX=lo=>(lo-LON0)/(LON1-LON0)*400,SY=la=>(LAT0-la)/(LAT0-LAT1)*600;
+const LSIDE=[-1,1,1,-1,1,1,1,1];
+function sitesHTML(){
+ const n=st.visited.length;
+ return `<div class="glass card" id="sites"><h3>8 個賞桐打卡點</h3><p class="sub">已打卡 ${n} / ${SP.length}。到現場掃 QR 碼或開 GPS 走到附近就能打卡，每個點都有現場任務、雪白版精靈和一句客語。</p>
+ <div class="tmap"><svg viewBox="0 0 400 600" role="img" aria-label="賞桐打卡點分布圖"><defs><linearGradient id="tsea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9c6ec"/><stop offset=".4" stop-color="#dfe5f6"/><stop offset="1" stop-color="#f1eef8"/></linearGradient></defs>
+  <rect width="400" height="600" fill="url(#tsea)"/>
+  <path d="M300,0 C330,120 360,200 350,320 S380,520 400,600 L400,0Z" fill="#fff" opacity=".55"/>
+  ${[0,14,28].map(d=>`<path d="M${310+d},0 C${340+d},120 ${370+d},200 ${360+d},320 S${390+d},520 ${410+d},600" fill="none" stroke="#b9c2ea" stroke-width="1" opacity=".7"/>`).join('')}
+  <text x="16" y="300" font-size="13" fill="#5f6886" font-family="'Noto Serif TC',serif" letter-spacing="4" writing-mode="tb">臺灣海峽</text>
+  <text x="372" y="230" font-size="12" fill="#7f88b8" font-family="'Noto Serif TC',serif" letter-spacing="4" writing-mode="tb">中央山脈</text>
+  <g transform="translate(372,40)"><path d="M0,-14 L6,4 L0,0 L-6,4Z" fill="#34406b"/><text y="18" text-anchor="middle" font-size="11" fill="#34406b">北</text></g>
+  <g transform="translate(60,70) scale(.32)" opacity=".85">${kvInner('tmk',10)}</g>
+  ${SP.map((s,i)=>{const x=SX(s.lo),y=SY(s.la),v=st.visited.includes(i),sd=LSIDE[i];return `<g data-si="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="#fff" opacity=".001"/>${v?`<circle cx="${x}" cy="${y}" r="11" fill="#f2c443" stroke="#fff" stroke-width="2"/><use href="#mf" transform="translate(${x},${y}) scale(.9)"/>`:`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#34406b" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#34406b" font-family="'Noto Serif TC',serif">${i+1}</text>`}<text x="${x+sd*15}" y="${y+4}" text-anchor="${sd>0?'start':'end'}" font-size="12" fill="#2e3858" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="'Noto Serif TC',serif">${s.n}</text></g>`}).join('')}
+ </svg></div>
+ <div class="sts">${SP.map((s,i)=>{const v=st.visited.includes(i);return `<div class="stn${v?' done':''}"><div class="no">${i+1}</div><div class="sinfo"><h3>${s.n}</h3><p>${s.c}・${s.t}</p><p>${s.f}</p><p>站上精靈：${P[s.k].n}${st.tasks.includes(i)?'・任務完成':''}</p></div><div class="sbtn"><a class="btn ghost" href="${navUrl(s)}" target="_blank" rel="noopener">導航</a><button class="btn${v?' ghost':''}" data-ci="${i}">${v?'再看一次':'打卡（示範）'}</button></div></div>`}).join('')}</div>
+ <p class="sub" style="margin-top:8px">「打卡（示範）」是簡報展示用；正式版建議只開放現場掃 QR 碼或 GPS 打卡。</p>
+ <details class="qr" id="qrd"><summary>工作人員用：8 個打卡點的 QR Code</summary><p>把 QR 碼印出來貼在各點，民眾用手機相機掃描會打開遊戲並自動打卡。</p><div class="qrg" id="qrg"></div></details></div>`;
+}
+function bindSites(){
+ const box=$('sites');if(!box)return;
+ box.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>checkin(+b.dataset.ci));
+ box.querySelectorAll('[data-si]').forEach(g2=>g2.addEventListener('click',()=>{const el=box.querySelectorAll('.stn')[+g2.dataset.si];if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}}));
+ $('qrd').addEventListener('toggle',()=>{
+  if(!$('qrd').open||$('qrg').childElementCount)return;
+  $('qrg').innerHTML=SP.map((s,i)=>`<div class="qrc"><div class="code" id="qr${i}"></div><b>第 ${i+1} 站・${s.n}</b><code>${BASE}#spot-${i+1}</code></div>`).join('');
+  SP.forEach((s,i)=>qr($('qr'+i),`${BASE}#spot-${i+1}`));
+ });
 }
 
 /* ================= catch ================= */
@@ -542,13 +583,14 @@ async function bindVoice(m,i){
 }
 function taskDoneHTML(i){const s=SP[i],ok=inWin(s),n=P[s.k].n;return `<p class="ok" style="margin-top:6px">任務完成！${ok?`雪白${n}從落花裡探出頭來了。`:`不過雪白${n}只在${s.win[2]}出現，下次挑對時間再來吧。`}</p><div class="row"><button class="btn" id="wh">${ok?`收服雪白${n}`:`示範：假裝現在是${s.win[2]}`}</button></div>`}
 function bindWhite(m,i){const b=m.querySelector('#wh');if(b)b.onclick=()=>{m.close();encounter({id:rid(),k:SP[i].k,sh:'w'},true)}}
-function checkin(i,fromMap){
+function checkin(i){
  const s=SP[i];if(!s)return;
- if(fromMap&&!st.visited.includes(i)){const d=Math.hypot(s.x-st.pos.x,s.y-st.pos.y);if(d>35){toast(`走到「${s.n}」再打卡，還差 ${Math.round(d-35)} 公尺`);return}}
  const fr=!st.visited.includes(i),r=P[s.k],done=st.tasks.includes(i);let rew=[];
- if(fr){st.visited.push(i);apiPost('checkin',{si:i+1,sn:s.n,kind:'打卡'});const add=10+(teamOn()?5:0);st.bag+=add;rew.push(`桐花 +${add}`);if(addEgg(300))rew.push('桐果 +1');bagUI();snow();save()}
+ if(fr){st.visited.push(i);st.trees.push({i,x:Math.round(st.pos.x),y:Math.round(st.pos.y)});st.lastCI={i,t:Date.now()};apiPost('checkin',{si:i+1,sn:s.n,kind:'打卡'});const add=10+(teamOn()?5:0);st.bag+=add;rew.push(`桐花 +${add}`);if(addEgg(300))rew.push('桐果 +1');bagUI();snow();save()}
  if(view==='walk')updMap();
- const m=openModal(`<span class="sub">第 ${i+1} 站・${s.n}</span><h2>${fr?'打卡成功！種下一棵大桐花樹':s.n}</h2>${rew.length?`<div class="rw">${rew.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+ if(!fr)st.lastCI={i,t:Date.now()};
+ const m=openModal(`<span class="sub">第 ${i+1} 站・${s.c}</span><h2>${fr?`打卡成功！在${s.n}種下一棵大桐花樹`:s.n}</h2>${rew.length?`<div class="rw">${rew.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+ <p class="sub" style="margin-top:8px">${s.f}・${s.t}・<a href="${navUrl(s)}" target="_blank" rel="noopener">Google 地圖導航</a></p>
  <div class="task"><b>現場任務</b>${s.win?`<span class="win">雪白${r.n}・${s.win[2]}限定</span>`:''}<p>${s.task}</p><div id="tk">${done?taskDoneHTML(i):`<div class="row"><input id="tci" inputmode="numeric" maxlength="4" placeholder="任務碼" aria-label="任務碼"><button class="btn" id="tb">完成任務</button></div><p class="sub" id="tm" style="margin-top:6px">完成任務後，向現場人員或告示牌取得 4 位數任務碼，就會遇見雪白${r.n}。示範任務碼：${s.code}</p>`}</div></div>
  ${lessonHTML(s.k,`請在地人當面教你念「${r.ph}」，再對照拼音`)}
  ${voiceHTML(i)}
@@ -697,7 +739,7 @@ function shell(title,sub){
  document.body.appendChild(g);g.body=g.querySelector('.gb');g.querySelector('.x').onclick=()=>{g.remove();if(g._off)g._off()};return g;
 }
 function reward(game,score,amt,site){
- const ns=nearStation(),bonus=site!=null&&ns&&ns.i===site&&ns.d<35;const a=amt*(bonus?2:1);
+ const ns=nearStation(),bonus=site!=null&&((ns&&ns.i===site&&ns.d<300)||(st.lastCI&&st.lastCI.i===site&&Date.now()-st.lastCI.t<2*3600e3));const a=amt*(bonus?2:1);
  st.bag+=a;const r=st.games[game]||{plays:0,best:0};r.plays++;if(score>r.best)r.best=score;st.games[game]=r;bagUI();save();return {a,bonus,site,best:r.best};
 }
 function result(g,k,title,detail,res,again,extra='',ok=true,rec=null){
@@ -831,10 +873,10 @@ function gCatch(){
 /* ================= online party (each on own phone) ================= */
 const NG=[
  {id:'snow',t:'搶接五月雪',p:'2–8 人・各用自己的手機・競賽',d:'每個人的螢幕同時落下一模一樣的桐花，30 秒內看誰點到最多，金色桐花一朵 5 分。',k:'G',site:4},
- {id:'quiz',t:'客語快問快答',p:'2–8 人・各用自己的手機・競賽',d:'從 50 多句客語題庫隨機抽 8 題，搶答它的意思，答得越快分數越高，答對一半才算達標。',k:'N',site:null},
+ {id:'quiz',t:'客語快問快答',p:'2–8 人・各用自己的手機・競賽',d:'從 50 多句客語題庫隨機抽 8 題，搶答它的意思，答得越快分數越高，答對一半才算達標。',k:'N',site:7},
  {id:'grind',t:'同心擂茶',p:'2–8 人・各用自己的手機・合作',d:'大家同時在自己的手機上畫圈磨擂茶，所有人的圈數加起來，15 秒內磨滿一大缽。',k:'L',site:2}
 ];
-const SITEG={4:'snow',2:'grind'};
+const SITEG={4:'snow',2:'grind',7:'quiz'};
 const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',mkCode=()=>Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
 let NET=null;
 async function loadQB(){const u=API();if(!u)return;try{const r=await fetch(`${u}?action=quiz`);const j=await r.json();if(j&&j.ok&&Array.isArray(j.rows)){const rows=j.rows.filter(x=>x&&x.p&&x.m).map(x=>[String(x.p).slice(0,12),String(x.y||'').slice(0,40),String(x.m).slice(0,24),String(x.g||'').slice(0,10)]);if(rows.length>=12)QB=rows}}catch(e){}}
