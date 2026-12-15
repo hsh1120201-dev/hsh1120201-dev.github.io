@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桐你講・桐花旅人</title>
+<meta name="claude:search" content="一款手機上玩的桐花季互動小遊戲原型，共三站三種玩法：在山徑插畫裡聽聲找出會說話的桐花、在溪畔用油紙傘接住飄落的花瓣、在客庄伙房用手指畫圈擂茶。玩完再回答兩題，產生一張桐花旅人分析卡，列出五項指數、旅人類型與最佳旅伴，可分享給朋友。畫面延伸藍紫漸層、半透明線條桐花與金色花蕊的主視覺，類似心理測驗結果卡與休閒小遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;900&display=swap">
+<style>
+/* VOICE: 輕盈、夢幻、溫柔，延續主視覺「花開是春天在說話」的語氣
+   IDEA: 一本會發聲的賞桐旅行手帳：三站三種玩法，最後蓋出你的旅人分析卡
+   PICTURE: 主視覺的半透明線條桐花、等高線般的細白波紋、金色十字星，延伸成三幅粉藍場景
+   COLOUR and TYPE: 天藍→薰衣草→奶油漸層加顆粒、靛藍字、花蕊金；Noto Serif TC 加寬字距標題＋Noto Sans TC 內文
+   LAYOUT: 手機直式單欄，關卡畫面居中，結果卡如一張可截圖分享的明信片 */
+:root{color-scheme:light dark;--ink:light-dark(#2e3a6e,#e6ebfa);--soft:light-dark(#5b6690,#aab4d6);--card:light-dark(#ffffffdb,#1c2546e8);--line:light-dark(#2e3a6e4d,#e6ebfa59);--gold:#e8b53c;--b1:light-dark(#dfe9f7,#121a33);--b2:light-dark(#c6daf1,#1a2a52);--b3:light-dark(#e4ddf2,#28244e);--b4:light-dark(#f8f0e0,#2b2843)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:linear-gradient(170deg,var(--b1),var(--b2) 38%,var(--b3) 72%,var(--b4)) fixed;color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;font-weight:400;margin:0;line-height:1.15;letter-spacing:.14em;text-wrap:balance}
+p{margin:0}
+[hidden]{display:none!important}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:var(--b1);font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.06em;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:focus-visible,.ico:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.note{font-size:13px;color:var(--soft)}.sm{font-size:14px;font-weight:500;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="pg" cx="50%" cy="100%" r="105%"><stop offset="0" stop-color="#fff1c9"/><stop offset=".35" stop-color="#fffaf3"/><stop offset="1" stop-color="#dcd8f2"/></radialGradient>
+<linearGradient id="sky" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#86b2e4"/><stop offset=".55" stop-color="#cde0f4"/><stop offset="1" stop-color="#ece2f2"/></linearGradient>
+<linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2eefa"/><stop offset="1" stop-color="#93b9e3"/></linearGradient>
+<radialGradient id="cv" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#a9c9cf"/><stop offset="1" stop-color="#5d8297"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#fff3c2" stop-opacity=".95"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient>
+<g id="petal"><path d="M0 0C-13-5-16-24-7-32C-3-35 3-35 7-32C16-24 13-5 0 0Z" fill="url(#pg)" fill-opacity=".93" stroke="#fff" stroke-width=".8"/><path d="M-1-3C-6-12-7-22-3-29M1-3C5-12 6-21 3-29M0-2V-31" fill="none" stroke="#c9c3ea" stroke-width=".45" opacity=".8"/></g>
+<g id="fl"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="6" fill="#ffd96e" opacity=".7"/><g stroke="#eab33a" stroke-width="1" stroke-linecap="round"><path d="M0 0L3-14M0 0L-4-13M0 0L10-9M0 0L-10-8M0 0L12 1M0 0L-11 2M0 0L6 10"/></g><g fill="#f2c24a"><circle cx="3" cy="-14" r="1.9"/><circle cx="-4" cy="-13" r="1.9"/><circle cx="10" cy="-9" r="1.9"/><circle cx="-10" cy="-8" r="1.9"/><circle cx="12" cy="1" r="1.9"/><circle cx="-11" cy="2" r="1.9"/><circle cx="6" cy="10" r="1.9"/></g></g>
+</defs></svg>
+
+<main class="app">
+<style>
+.app{position:relative;max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.scr{display:none;flex-direction:column;gap:14px;flex:1}.scr.on{display:flex}
+.kv{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/3.6;box-shadow:0 20px 44px #2e3a6e33}
+.kv img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;display:block}
+#start h1{font-size:clamp(38px,11vw,50px);margin-top:4px}
+.stations{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.stations li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--card)}
+.stations b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--b1);font-family:"Noto Serif TC",serif;font-size:18px}
+.stations span{font-size:14px;color:var(--soft);display:block}
+</style>
+<section id="start" class="scr on">
+  <div class="kv"><img src="kv.jpg" alt="2027 桐花祭主視覺：藍紫漸層中盛開的半透明桐花"></div>
+  <p class="sm">2027 桐花祭・桐你講 花開有聲</p>
+  <h1>桐花旅人</h1>
+  <p>走三個賞桐地點、玩三種小遊戲，最後測出你是哪一種桐花旅人，再找出你的最佳桐伴。</p>
+  <ol class="stations">
+    <li><b>聽</b><div>山徑石階<span>循著聲音，找出正在說話的桐花</span></div></li>
+    <li><b>接</b><div>溪畔小橋<span>用油紙傘接住飄落的五月雪</span></div></li>
+    <li><b>擂</b><div>客庄伙房<span>畫圈擂一缽芝麻、花生和茶葉</span></div></li>
+  </ol>
+  <button class="btn" id="go">戴上耳機，出發</button>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dots{display:flex;gap:6px;margin-top:6px}.dots i{width:28px;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--gold)}
+.ico{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+#stName{font-size:26px}
+.stage{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:#cfe0f4;box-shadow:0 18px 40px #2e3a6e33;user-select:none;-webkit-user-select:none}
+.stage>svg{display:block;width:100%;height:100%}
+.pill{position:absolute;left:12px;right:12px;background:#232c58d9;color:#fff;border-radius:16px;padding:9px 14px;font-size:15px;line-height:1.45;pointer-events:none;text-align:center}
+.pill.bot{bottom:12px}.pill.top{top:12px;font-weight:700;letter-spacing:.04em}
+.ready{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#eef3fbb3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ready div{background:#fffffff2;color:#2e3a6e;border-radius:22px;padding:22px 20px;display:grid;gap:10px;text-align:center;box-shadow:0 14px 34px #2e3a6e2e}
+.ready h3{font-size:24px}.ready p{font-size:15px;color:#5b6690}
+.ready .btn{background:#2e3a6e;color:#fff}
+.rip{fill:none;stroke:#fff;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:rip .7s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+.ring{fill:#ffffff24;stroke:#fff;stroke-width:2;stroke-dasharray:6 6}
+.glow{transform-box:fill-box;transform-origin:center;animation:gl 1.1s ease-in-out infinite alternate}
+@keyframes gl{from{transform:scale(.7);opacity:.5}to{transform:scale(1.35);opacity:1}}
+.got{transform-box:fill-box;transform-origin:center;animation:got .6s ease-out}
+@keyframes got{50%{transform:scale(1.8)}}
+.pop{animation:pop 1s ease-out forwards}
+@keyframes pop{to{transform:translateY(-34px);opacity:0}}
+.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<section id="play" class="scr">
+  <div class="top">
+    <div><b id="stNo"></b><div class="dots" id="dots"><i></i><i></i><i></i></div></div>
+    <button class="ico" id="mute" aria-label="關閉聲音"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="cross" d="M16 9l6 6M22 9l-6 6" hidden/></svg></button>
+  </div>
+  <div><p class="sm" id="stSub"></p><h2 id="stName"></h2></div>
+  <div class="stage" id="stage"></div>
+  <button class="btn ghost" id="hintBtn" hidden>需要提示</button>
+</section>
+
+<style>
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;padding:12px 18px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-align:start;cursor:pointer;box-shadow:0 8px 22px #2e3a6e1f}
+.opt:active{transform:scale(.98)}
+#qText{font-size:26px}
+</style>
+<section id="quiz" class="scr">
+  <p class="sm" id="qNo"></p>
+  <h2 id="qText"></h2>
+  <div class="opts" id="qOpts"></div>
+</section>
+
+<style>
+.tc{border-radius:26px;overflow:hidden;background:#fbfaff;color:#2e3a6e;box-shadow:0 22px 48px #2e3a6e3b}
+.tc-hd{position:relative;height:250px}
+.tc-hd img{width:100%;height:100%;object-fit:cover;object-position:62% 58%;display:block}
+.tc-hd::after{content:"";position:absolute;inset:0;background:linear-gradient(#fbfaff00 35%,#fbfaffe6 82%,#fbfaff)}
+.tc-tx{position:absolute;left:20px;right:20px;bottom:12px;z-index:1}
+.tc-k{font-size:12px;letter-spacing:.2em;color:#5b6690}
+.tc h2{font-size:clamp(30px,9vw,38px);margin:4px 0 2px}
+.tc-short{font-family:"Noto Serif TC",serif;font-size:16px;color:#4a5584}
+.tc-bd{padding:6px 20px 20px;display:grid;gap:14px}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:4.2em 1fr 2.2em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:8px;border-radius:4px;background:#e4e2f3;overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#9fb8e6,#b9a9e3 60%,#e8b53c)}
+.bar span{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.bar.top{font-weight:700}
+.tc dl{margin:0;display:grid;gap:10px}
+.tc dl div{background:#eef1fb;border-radius:14px;padding:10px 14px}
+.tc dt{font-size:12px;letter-spacing:.14em;color:#5b6690}.tc dd{margin:2px 0 0;font-size:15px}
+.tc-st{font-size:13px;color:#5b6690}
+.tc-ft{display:flex;justify-content:space-between;font-family:"Noto Serif TC",serif;letter-spacing:.2em;font-size:13px;border-top:1px solid #2e3a6e1f;padding-top:10px}
+.says{display:grid;gap:6px;padding:14px 16px;border-radius:18px;background:var(--card)}
+.says p{font-family:"Noto Serif TC",serif;font-size:15px}
+.line{background:#06c755;color:#fff}
+</style>
+<section id="result" class="scr">
+  <p class="sm">你的桐花旅人分析卡・可截圖分享到限動</p>
+  <div class="tc" id="tc">
+    <div class="tc-hd"><img src="kv.jpg" alt=""><div class="tc-tx"><p class="tc-k">2027 桐花祭｜桐花旅人分析卡</p><h2 id="tName"></h2><p class="tc-short" id="tShort"></p></div></div>
+    <div class="tc-bd">
+      <div class="bars" id="bars"></div>
+      <p id="tDesc"></p>
+      <dl><div><dt>推薦這樣玩</dt><dd id="tGo"></dd></div><div><dt>最佳桐伴</dt><dd id="tMate"></dd></div></dl>
+      <p class="tc-st" id="tStat"></p>
+      <p class="tc-ft"><span>桐你講</span><span>花開有聲</span></p>
+    </div>
+  </div>
+  <div class="says"><p class="sm">你沿路收集的花語</p><div id="saysList"></div></div>
+  <a class="btn line" id="lineBtn" target="_blank" rel="noopener">揪朋友來測，看是不是最佳桐伴（LINE）</a>
+  <button class="btn ghost" id="copy">複製分享文字</button>
+  <p class="note" id="copyMsg" aria-live="polite"></p>
+  <button class="btn ghost" id="route">看賞桐路線</button>
+  <p class="note" id="routeMsg" hidden>正式版在這裡依旅人類型推薦景點，連到交通、步道與即時花況資訊。</p>
+  <button class="btn ghost" id="again">再玩一次</button>
+</section>
+
+<p class="note">原型示意：場景插畫、景點與音效皆為示意；正式版改用各賞桐點實景、現場收音與在地客語錄音，客語文句由客語老師撰寫審定。</p>
+</main>
+
+<style>
+.sheet{visibility:hidden;position:fixed;left:50%;bottom:0;z-index:5;width:min(460px,100%);max-height:88dvh;overflow:auto;transform:translate(-50%,105%);background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;box-shadow:0 -12px 40px #2e3a6e33;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:translate(-50%,0);visibility:visible}
+.sheet:not(.on){transition:transform .45s,visibility 0s .45s}
+.sheet h2{font-size:28px}
+.res{font-weight:700;color:light-dark(#8a6400,#f2c35a)}
+.say{border-radius:18px;padding:16px;background:light-dark(#edf1fb,#141c3a);display:grid;gap:8px}
+.say .quote{font-family:"Noto Serif TC",serif;font-size:19px;line-height:1.5}
+.say .quote.lit{color:light-dark(#8a6400,#f2c35a);transition:color .3s}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row .btn{min-height:46px;font-size:15px;padding:0 12px}
+.rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.rain span{position:absolute;top:-40px;animation:fall var(--t) linear var(--d) forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName">
+  <p class="sm" id="shSub"></p>
+  <h2 id="shName"></h2>
+  <p class="res" id="shRes"></p>
+  <p id="shIntro"></p>
+  <div class="say">
+    <p class="sm">這朵桐花桐你講</p>
+    <p class="quote" id="shSay"></p>
+    <p class="note">客語語音（四縣／海陸）將由在地耆老錄製。</p>
+    <div class="row"><button class="btn" id="playSay">播放花語</button><button class="btn ghost" id="echo">我也念一次</button></div>
+    <p class="note" id="echoMsg" aria-live="polite"></p>
+  </div>
+  <button class="btn" id="next"></button>
+</div>
+<div class="rain" id="rain"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',PI2=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+
+/* 場景 */
+const waves=`<g fill="none" stroke="#fff" stroke-opacity=".42" stroke-width=".7">${Array.from({length:14},(_,i)=>{const y=36+i*8;return`<path d="M-10 ${y}C100 ${y-34} 210 ${y+40} 410 ${y-12}"/>`}).join('')}</g><g stroke="#e8b53c" stroke-width="1.6" stroke-linecap="round"><path d="M332 30v14M325 37h14"/><path d="M70 64v10M65 69h10"/></g>`;
+const tree=(x,y,r)=>`<path d="M${x-5} ${y+r*.4}Q${x} ${y+r*1.1} ${x-7} ${y+r*1.9}H${x+9}Q${x+4} ${y+r*1.1} ${x+6} ${y+r*.4}Z" fill="#7a6a7e"/>`+[[0,0,1],[-.6,.2,.7],[.6,.25,.7],[-.25,-.5,.65],[.35,-.45,.6]].map(([a,b,c])=>`<circle cx="${x+a*r}" cy="${y+b*r}" r="${c*r}" fill="url(#cv)"/>`).join('')+`<circle cx="${x-r*.3}" cy="${y-r*.45}" r="${r*.35}" fill="#eef4fb" opacity=".28"/>`;
+const hills=(a,b,c)=>`<path d="M0 ${a}Q90 ${a-65} 190 ${a-22}T400 ${a-40}V500H0Z" fill="#cad7ef"/><path d="M0 ${b}Q110 ${b-50} 220 ${b-10}T400 ${b-18}V500H0Z" fill="#aac0e1"/><path d="M0 ${c}Q200 ${c-30} 400 ${c-4}V500H0Z" fill="#8fb0c9"/>`;
+const steps=()=>{let s='';for(let i=9;i>=0;i--){const y=488-i*19,w=176-i*13,x=200-w/2+Math.sin(i*.55)*14;s+=`<rect x="${x}" y="${y-13}" width="${w}" height="13" rx="2" fill="#e6e1ee"/><rect x="${x}" y="${y-13}" width="${w}" height="3" rx="1.5" fill="#fbf9ff"/><rect x="${x}" y="${y-2}" width="${w}" height="2" fill="#bdb6cc"/>`}return s};
+const ST=[
+ {name:'山徑石階',sub:'示意景點一',sound:'蟲鳴鳥叫',amb:'forest',target:[322,378],rule:'聽聲找花',
+  how:'點畫面，跟著聲音和提示找出正在說話的那朵桐花。順手點點山鳥、伯公和石階，找出藏起來的三個聲音。',
+  intro:'石階一路往上，兩旁的油桐把花鋪滿步道；走累了，長椅就是最好的看台。',
+  say:'石階一階一階走，桐花一朵一朵落，慢慢走才看得到。',
+  art:hills(220,265,330)+tree(70,170,78)+tree(345,150,72)+steps()+`<g transform="translate(112 396)"><ellipse cy="14" rx="22" ry="4" fill="#5d7f93" opacity=".4"/><rect x="-14" y="-6" width="28" height="20" fill="#efe6dc"/><rect x="-6" y="0" width="12" height="14" fill="#4a4064"/><path d="M-20-4L0-20L20-4Z" fill="#c9675e"/><rect x="-3" y="4" width="6" height="5" fill="#e8b53c"/></g><g transform="translate(42 120)"><ellipse rx="11" ry="7" fill="#4b5a8c"/><circle cx="9" cy="-5" r="5.5" fill="#4b5a8c"/><path d="M14-6l6 1-6 2z" fill="#e8b53c"/><path d="M-9-2l-9-4 4 6z" fill="#3a4774"/><circle cx="10" cy="-6" r="1.2" fill="#fff"/></g><ellipse cx="322" cy="414" rx="48" ry="6" fill="#5d7f93" opacity=".4"/><rect x="288" y="388" width="5" height="26" fill="#6e5866"/><rect x="351" y="388" width="5" height="26" fill="#6e5866"/><rect x="286" y="364" width="72" height="7" rx="2" fill="#a27b6a"/><rect x="291" y="370" width="4" height="16" fill="#7a6a7e"/><rect x="349" y="370" width="4" height="16" fill="#7a6a7e"/><rect x="280" y="384" width="84" height="8" rx="2" fill="#b38a76"/>`,
+  hot:[{x:42,y:120,r:24,t:'山鳥',d:'鳥仔在桐花樹上唱歌，叫聲最亮的那邊，花常常開得最多。',s:'bird'},{x:112,y:392,r:26,t:'伯公',d:'伯公是客庄的土地公，山路口、田頭邊都有祂守著。',s:'bell'},{x:200,y:455,r:42,t:'石階',d:'一階一階踩上去，腳步聲就是山路的節拍。',s:'step'}],
+  can:[{c:[70,170],r:78,n:14},{c:[345,150],r:72,n:12}],gnd:[{x:20,y:340,w:360,h:150,n:16,p:1}]},
+ {name:'溪畔小橋',sub:'示意景點二',sound:'溪水聲',amb:'stream',rule:'油紙傘接花',
+  how:'左右拖曳油紙傘，接住飄落的桐花，一片一分。金色的花會說話，一朵三分；接到落葉會扣一分。限時 20 秒。',
+  intro:'花瓣落進溪裡順流而下，站在小橋上往下看，整條溪都是五月雪。',
+  say:'溪水流過的地方，五月雪也跟著漂。',
+  art:hills(205,252,302)+tree(55,190,72)+tree(352,214,60)+`<path d="M318 262C300 290 250 300 250 330C250 370 190 390 150 430C120 460 110 480 100 500H330C320 470 300 450 300 420C300 380 330 350 340 320C350 290 345 275 336 262Z" fill="url(#wt)"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M200 400q14-6 28 0"/><path d="M260 350q10-5 20 0"/><path d="M170 470q16-7 32 0"/><path d="M290 440q12-5 24 0"/></g><path d="M262 312Q300 280 346 306" fill="none" stroke="#a27b6a" stroke-width="7" stroke-linecap="round"/><g stroke="#7a6a7e" stroke-width="3"><path d="M272 304v-16M298 293v-16M322 294v-16M340 302v-16"/></g><path d="M270 288Q300 266 342 288" fill="none" stroke="#7a6a7e" stroke-width="3"/>`+[[232,430,30,15],[150,474,22,11],[302,384,18,9],[324,464,24,12]].map(([x,y,a,b])=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#a3a9c2"/><ellipse cx="${x-a*.25}" cy="${y-b*.35}" rx="${a*.55}" ry="${b*.4}" fill="#cfd3e6"/>`).join(''),
+  can:[{c:[55,190],r:72,n:13},{c:[352,214],r:60,n:10}],gnd:[{x:10,y:320,w:120,h:170,n:6,p:1},{x:330,y:310,w:62,h:180,n:4,p:1}]},
+ {name:'客庄伙房',sub:'示意景點三',sound:'擂茶聲',amb:null,rule:'擂茶畫圈',
+  how:'手指在擂缽裡畫圈，依序把芝麻、花生、茶葉各擂四圈。畫得越順，擂茶聲越響。限時 25 秒。',
+  intro:'老伙房前的禾埕落滿桐花，屋裡擂茶聲沙沙響，是客庄最日常的春天。',
+  say:'伙房前的禾埕，擂茶聲和桐花一起等人回家。',
+  art:`<path d="M0 232Q120 168 230 210T400 200V500H0Z" fill="#c2d3ea"/>`+tree(322,140,82)+tree(52,186,52)+`<rect y="294" width="400" height="206" fill="#f1e7d6"/><rect y="292" width="400" height="6" fill="#a9c3c3"/><rect x="20" y="262" width="92" height="48" fill="#c98c84"/><path d="M10 266L120 258L110 238L22 244Z" fill="#6d7699"/><rect x="288" y="262" width="92" height="48" fill="#c98c84"/><path d="M390 266L280 258L290 238L378 244Z" fill="#6d7699"/><rect x="118" y="230" width="164" height="72" fill="#c98c84"/><g stroke="#b37670" stroke-width="1"><path d="M118 246H282M118 262H282M118 278H282M118 294H282M20 276H112M20 292H112M288 276H380M288 292H380"/></g><path d="M100 234Q200 222 300 234L272 198Q200 190 128 198Z" fill="#6d7699"/><path d="M126 198Q200 186 274 198" stroke="#4e5679" stroke-width="4" fill="none"/><path d="M126 198q-8-2-10-10M274 198q8-2 10-10" stroke="#4e5679" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="184" y="252" width="32" height="50" fill="#3d3552"/><rect x="184" y="244" width="32" height="6" fill="#d4574d"/><rect x="175" y="252" width="6" height="40" fill="#d4574d"/><rect x="219" y="252" width="6" height="40" fill="#d4574d"/><rect x="138" y="258" width="24" height="18" fill="#3d3552"/><rect x="238" y="258" width="24" height="18" fill="#3d3552"/>`,
+  can:[{c:[322,140],r:82,n:15},{c:[52,186],r:52,n:7}],gnd:[{x:20,y:300,w:360,h:40,n:6,p:1},{x:132,y:200,w:136,h:26,n:3}]}
+];
+const R=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const fl=(x,y,r,s)=>`<use href="#fl" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r|0}) scale(${s.toFixed(2)})"/>`;
+const pt=(x,y,r)=>`<use href="#petal" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r|0}) scale(.42)"/>`;
+const deco=ST.map((s,i)=>{const r=R(11+i*37),[tx,ty]=s.target||[-999,-999],ok=(x,y)=>Math.hypot(x-tx,y-ty)>48,o=[];
+ s.can.forEach(c=>{for(let n=0,g=0;n<c.n&&g<500;g++){const a=r()*PI2,d=Math.sqrt(r())*c.r*.92,x=c.c[0]+Math.cos(a)*d,y=c.c[1]+Math.sin(a)*d*.85;if(x<10||x>390||!ok(x,y))continue;o.push(fl(x,y,r()*72,.3+r()*.2));n++}});
+ s.gnd.forEach(g=>{for(let n=0,k=0;n<g.n&&k<500;k++){const x=g.x+r()*g.w,y=g.y+r()*g.h;if(!ok(x,y))continue;o.push(g.p&&r()<.55?pt(x,y,r()*360):fl(x,y,r()*72,.3+r()*.12));n++}});
+ return o.join('')});
+const scene=i=>{const s=ST[i],tg=s.target?`<g id="tg"><use href="#fl" transform="translate(${s.target[0]} ${s.target[1]}) rotate(20) scale(.42)"/></g>`:'';return`<svg viewBox="0 0 400 500"><rect width="400" height="500" fill="url(#sky)"/>${waves}${s.art}${deco[i]}<g class="gw"></g>${tg}<g class="fx"></g></svg>`};
+
+/* 聲音 */
+let ac=null,master=null,amb=null,vg=null,pn=null,vt=0,gG=null,gSrc=null,muted=false;
+function initAudio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}ac.resume();master.gain.value=muted?0:.9}catch(e){ac=null}}
+function noise(){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;s.loop=true;return s}
+function tone(dest,t,f,d,v,type){const o=ac.createOscillator(),e=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.01);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e).connect(dest);o.start(t);o.stop(t+d+.05);return o}
+function chirp(dest,t){const f=2600+Math.random()*900;tone(dest,t,f,.12,.08).frequency.exponentialRampToValueAtTime(f*1.35,t+.1);tone(dest,t+.16,f*1.1,.1,.06).frequency.exponentialRampToValueAtTime(f*1.4,t+.26)}
+function startAmb(kind){stopAmb();if(!ac||!kind)return;const g=ac.createGain(),t=ac.currentTime,nodes=[];let iv=0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+1);g.connect(master);
+ if(kind==='stream'){const s=noise(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),lg=ac.createGain(),lfo=ac.createOscillator(),lf=ac.createGain();f.type='bandpass';f.frequency.value=900;f.Q.value=.6;f2.type='lowpass';f2.frequency.value=2200;lg.gain.value=.5;lfo.frequency.value=.3;lf.gain.value=.2;lfo.connect(lf).connect(lg.gain);s.connect(f).connect(f2).connect(lg).connect(g);s.start();lfo.start();nodes.push(s,lfo)}
+ if(kind==='forest')iv=setInterval(()=>{const t=ac.currentTime;if(Math.random()<.6)chirp(g,t);else for(let k=0;k<5;k++)tone(g,t+k*.06,4600,.04,.03,'triangle')},700);
+ amb={g,nodes,iv}}
+function stopAmb(){if(!amb)return;const a=amb;amb=null;clearInterval(a.iv);try{a.g.gain.linearRampToValueAtTime(0,ac.currentTime+.4)}catch(e){}setTimeout(()=>{a.nodes.forEach(n=>{try{n.stop()}catch(e){}});a.g.disconnect()},500)}
+function startVoice(){stopVoice();if(!ac)return;vg=ac.createGain();vg.gain.value=.12;pn=ac.createStereoPanner?ac.createStereoPanner():null;if(pn)vg.connect(pn).connect(master);else vg.connect(master);const play=()=>{if(!vg)return;const t=ac.currentTime+.05;[659,784,988].forEach((f,k)=>tone(vg,t+k*.18,f,.9,.25))};play();vt=setInterval(play,2400)}
+function stopVoice(){clearInterval(vt);if(vg&&ac){const g=vg;g.gain.linearRampToValueAtTime(0,ac.currentTime+.3);setTimeout(()=>g.disconnect(),400)}vg=null}
+function prox(d,dx){if(!vg)return;const t=ac.currentTime;vg.gain.linearRampToValueAtTime(Math.max(.06,1-d/320)*.9,t+.2);if(pn)pn.pan.linearRampToValueAtTime(clamp(dx/180,-1,1),t+.2)}
+function startGrind(){stopGrind();if(!ac)return;gSrc=noise();const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=380;f.Q.value=1.1;gG=ac.createGain();gG.gain.value=0;gSrc.connect(f).connect(gG).connect(master);gSrc.start()}
+function setGrind(v){if(gG)gG.gain.setTargetAtTime(v*.9,ac.currentTime,.06)}
+function stopGrind(){if(gSrc){try{gSrc.stop()}catch(e){}gSrc=null}if(gG){gG.disconnect();gG=null}}
+function motif(ns,gap,d,v,type){if(!ac)return;const t=ac.currentTime+.02;ns.forEach((f,k)=>tone(master,t+k*gap,f,d,v,type))}
+function sfx(k){if(!ac)return;const t=ac.currentTime+.01;
+ if(k==='bird'){chirp(master,t);chirp(master,t+.35)}
+ else if(k==='bell'){tone(master,t,1320,1.6,.18);tone(master,t,1980,1.1,.08)}
+ else if(k==='step')[0,.28].forEach(o=>{const s=noise(),f=ac.createBiquadFilter(),e=ac.createGain();f.type='lowpass';f.frequency.value=320;e.gain.setValueAtTime(0,t+o);e.gain.linearRampToValueAtTime(.9,t+o+.01);e.gain.exponentialRampToValueAtTime(.001,t+o+.16);s.connect(f).connect(e).connect(master);s.start(t+o);s.stop(t+o+.2)});
+ else if(k==='petal')tone(master,t,880+Math.random()*300,.25,.1);
+ else if(k==='leaf')tone(master,t,130,.22,.25,'triangle');
+ else if(k==='gold')motif([784,988,1175],.07,.6,.14)}
+
+/* 流程 */
+let si=0,res=[],qa=[],timers=[],stopRun=()=>{};
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)};
+const stage=$('#stage');
+const pill=t=>{const p=stage.querySelector('.pill');if(p)p.textContent=t};
+const pxy=(e,svg)=>{const b=svg.getBoundingClientRect();return[(e.clientX-b.left)/b.width*400,(e.clientY-b.top)/b.height*500]};
+const popText=(fx,x,y,t,c)=>{const e=el('text',{x,y,'text-anchor':'middle','font-size':18,'font-weight':700,fill:c||'#2e3a6e',stroke:'#fff','stroke-width':4,'paint-order':'stroke',class:'pop'},fx);e.textContent=t;setTimeout(()=>e.remove(),1000)};
+function startStation(i){si=i;stopRun();timers.forEach(clearTimeout);show('play');const s=ST[i];
+ $('#stNo').textContent=`第 ${i+1} 站／共 3 站`;[...$('#dots').children].forEach((d,k)=>d.classList.toggle('on',k<=i));
+ $('#stSub').textContent=`${s.sub}・聽：${s.sound}`;$('#stName').textContent=s.name;$('#hintBtn').hidden=i!==0;$('#hintBtn').disabled=true;
+ stage.style.touchAction='manipulation';stage.innerHTML=scene(i)+`<p class="pill ${i?'top':'bot'}" aria-live="polite"></p><div class="ready"><div><p class="sm" style="color:#5b6690">第 ${i+1} 站・${s.name}</p><h3>${s.rule}</h3><p>${s.how}</p><button class="btn" id="readyGo">開始</button></div></div>`;
+ $('#readyGo').addEventListener('click',()=>{initAudio();stage.querySelector('.ready').remove();[runFind,runCatch,runGrind][i]()});$('#readyGo').focus({preventScroll:true})}
+function finish(stats){res[si]=stats;stopRun();stopRun=()=>{};timers.forEach(clearTimeout);stopVoice();stopAmb();stopGrind();motif([523,659,784,1047,1319],.09,1.2,.16);rain();setTimeout(openSheet,850)}
+
+function runFind(){const s=ST[0],[tx,ty]=s.target,svg=stage.querySelector('svg'),fx=svg.querySelector('.fx'),disc=new Set(),t0=performance.now();let hints=0,done=false;
+ pill('點畫面任一處，聽聽聲音從哪裡來。');startAmb('forest');startVoice();$('#hintBtn').disabled=false;$('#hintBtn').textContent='需要提示';
+ const hint=n=>{if(done||n<=hints)return;hints=n;
+  if(n===1){const r=R(5);el('circle',{cx:tx+(r()-.5)*40,cy:ty+(r()-.5)*40,r:78,class:'ring'},fx);pill('提示：會說話的桐花就在虛線圈裡。');$('#hintBtn').textContent='再多一點提示'}
+  else{el('circle',{cx:tx,cy:ty,r:26,fill:'url(#gl)',class:'glow'},svg.querySelector('.gw'));pill('看到在發光的那朵了嗎？點它！');$('#hintBtn').disabled=true}};
+ $('#hintBtn').onclick=()=>hint(hints+1);timers=[setTimeout(()=>hint(1),12000),setTimeout(()=>hint(2),25000)];
+ const dir=(dx,dy)=>({'上':'上面','下':'下面','左':'左邊','右':'右邊','上左':'左上','上右':'右上','下左':'左下','下右':'右下'}[(Math.abs(dy)>40?(dy>0?'下':'上'):'')+(Math.abs(dx)>40?(dx>0?'右':'左'):'')]||'');
+ const onClick=e=>{if(done)return;const[x,y]=pxy(e,svg),d=Math.hypot(tx-x,ty-y),c=el('circle',{cx:x,cy:y,r:22,class:'rip'},fx);setTimeout(()=>c.remove(),800);
+  if(d<30){done=true;svg.querySelector('#tg').classList.add('got');pill('找到了！');$('#hintBtn').disabled=true;return finish({time:(performance.now()-t0)/1000,hints,disc:disc.size})}
+  const h=s.hot.find(h=>Math.hypot(h.x-x,h.y-y)<h.r);
+  if(h){sfx(h.s);const nw=!disc.has(h.t);disc.add(h.t);popText(fx,h.x,h.y-18,nw?`發現聲音 ${disc.size}/3`:h.t,'#8a6400');pill(`${h.t}：${h.d}`);return}
+  prox(d,tx-x);const w=dir(tx-x,ty-y);pill(d<75?(w?`就在附近了！往${w}一點點`:'就在這附近，仔細看看'):d<160?`聲音變清楚了，往${w}找找`:`聲音還很遠，試試往${w}`)};
+ svg.addEventListener('click',onClick);stopRun=()=>svg.removeEventListener('click',onClick)}
+
+const UMB=`<path d="M-52 0Q0 48 52 0Z" fill="#f3cfa6"/><g stroke="#d6a27c" stroke-width="1.2"><path d="M0 24L-52 0M0 24L-31 1M0 24L-10 1M0 24L10 1M0 24L31 1M0 24L52 0"/></g><ellipse rx="52" ry="7" fill="#fbe5c8" stroke="#c98a6a" stroke-width="1.5"/><path d="M0 22V-38q0-9 8-9" fill="none" stroke="#7a5a6a" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>`;
+const ITEM={p:'<use href="#petal" transform="scale(.75)"/>',l:'<path d="M0-13C10-6 10 6 0 13C-10 6-10-6 0-13Z" fill="#6f9a86"/><path d="M0-13V13" stroke="#4d7466" stroke-width="1.2"/>',g:'<circle r="22" fill="url(#gl)"/><use href="#fl" transform="scale(.5)"/>'};
+function runCatch(){const svg=stage.querySelector('svg'),fx=svg.querySelector('.fx'),um=el('g',{transform:'translate(200 440)'},fx),ui=el('g',{},um);ui.innerHTML=UMB;stage.style.touchAction='none';
+ let ux=200,score=0,caught=0,gold=0,leaves=0,items=[],last=performance.now(),spawn=0,left=20,run=true;
+ const move=e=>{ux=clamp(pxy(e,svg)[0],48,352)};svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);startAmb('stream');
+ const frame=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;left-=dt;spawn-=dt;
+  if(spawn<=0){spawn=.32+Math.random()*.22;const r=Math.random(),k=r<.12?'g':r<.3?'l':'p',g=el('g',{},fx);g.innerHTML=ITEM[k];items.push({g,k,x:30+Math.random()*340,y:-24,v:(k==='g'?125:88)+Math.random()*80+(20-left)*3,ph:Math.random()*6,rot:Math.random()*360})}
+  items=items.filter(it=>{it.y+=it.v*dt;it.ph+=dt*2.2;it.rot+=dt*70;const x=it.x+Math.sin(it.ph)*20;it.g.setAttribute('transform',`translate(${x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.rot|0})`);
+   if(it.y>422&&it.y<454&&Math.abs(x-ux)<50){it.g.remove();
+    if(it.k==='p'){score++;caught++;sfx('petal')}else if(it.k==='g'){score+=3;gold++;sfx('gold');popText(fx,x,it.y-24,'+3 花開有聲','#8a6400')}else{score=Math.max(0,score-1);leaves++;sfx('leaf');popText(fx,x,it.y-24,'−1 落葉','#6f9a86');ui.classList.remove('shake');void ui.getBBox();ui.classList.add('shake')}
+    return false}
+   if(it.y>524){it.g.remove();return false}return true});
+  um.setAttribute('transform',`translate(${ux.toFixed(1)} 440)`);pill(`剩 ${Math.ceil(Math.max(0,left))} 秒｜${score} 分`);
+  if(left<=0){run=false;items.forEach(i=>i.g.remove());finish({score,caught,gold,leaves})}else requestAnimationFrame(frame)};
+ requestAnimationFrame(frame);stopRun=()=>{run=false;svg.removeEventListener('pointermove',move);svg.removeEventListener('pointerdown',move)}}
+
+const PH=[{n:'芝麻',c:'#7d7870'},{n:'花生',c:'#d8b685'},{n:'茶葉',c:'#93b07e'}];
+function runGrind(){const svg=stage.querySelector('svg'),fx=svg.querySelector('.fx');stage.style.touchAction='none';
+ el('rect',{width:400,height:500,fill:'#f4f1fb',opacity:.5},fx);const b=el('g',{transform:'translate(200 352)'},fx);
+ b.innerHTML=`<ellipse cy="112" rx="104" ry="14" fill="#2e3a6e" opacity=".15"/><circle r="104" fill="#8a5a4e"/><circle r="92" fill="#b07f66"/><g stroke="#966252" stroke-width="1.4">${Array.from({length:36},(_,k)=>{const a=k/36*PI2;return`<path d="M${(Math.cos(a)*26).toFixed(1)} ${(Math.sin(a)*26).toFixed(1)}L${(Math.cos(a)*88).toFixed(1)} ${(Math.sin(a)*88).toFixed(1)}"/>`}).join('')}</g><circle id="mash" r="56" fill="${PH[0].c}" opacity=".88"/><circle r="118" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="7"/><circle id="ringP" r="118" fill="none" stroke="#e8b53c" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><g id="stick" transform="translate(0 -50)"><circle r="15" fill="#ead4ad" stroke="#a8875e" stroke-width="2"/><circle r="6" fill="#c9a97a"/></g><text id="phT" y="6" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" stroke="#2e3a6e" stroke-width="3" paint-order="stroke">${PH[0].n}</text>`;
+ const stick=b.querySelector('#stick'),ring=b.querySelector('#ringP'),mash=b.querySelector('#mash'),phT=b.querySelector('#phT');
+ let ph=0,acc=0,total=0,left=25,prev=null,down=false,ang=0,last=performance.now(),run=true,idle=0;const NEED=4*PI2;startGrind();
+ const mv=e=>{if(!down)return;const[x,y]=pxy(e,svg),dx=x-200,dy=y-352,r=Math.hypot(dx,dy),k=r>84?84/r:1;stick.setAttribute('transform',`translate(${(dx*k).toFixed(1)} ${(dy*k).toFixed(1)})`);
+  if(r>16&&r<150){const a=Math.atan2(dy,dx);if(prev!==null){let d=a-prev;if(d>Math.PI)d-=PI2;if(d<-Math.PI)d+=PI2;const ad=Math.abs(d);if(ad<1.3){acc+=ad;total+=ad;ang+=ad;idle=0}}prev=a}else prev=null};
+ const dn=e=>{down=true;prev=null;mv(e)},up=()=>{down=false;prev=null};
+ svg.addEventListener('pointerdown',dn);svg.addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ const frame=now=>{if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;left-=dt;idle+=dt;setGrind(clamp(ang/dt/14,0,1));ang=0;
+  if(acc>=NEED&&ph<3){acc=0;ph++;motif([659,784,1047],.08,.7,.14);popText(fx,200,214,`${PH[ph-1].n}擂好了！`,'#8a6400');if(ph<3){mash.setAttribute('fill',PH[ph].c);phT.textContent=PH[ph].n}}
+  ring.setAttribute('stroke-dasharray',`${(ph>=3?100:acc/NEED*100).toFixed(1)} 100`);
+  pill(ph>=3?'一缽擂茶完成！':idle>1.6?`手指在擂缽裡畫圈！｜剩 ${Math.ceil(left)} 秒`:`${PH[ph].n} ${Math.min(4,acc/PI2).toFixed(1)}／4 圈｜剩 ${Math.ceil(Math.max(0,left))} 秒`);
+  if(ph>=3||left<=0){run=false;finish({turns:total/PI2,left:Math.max(0,left),done:ph>=3})}else requestAnimationFrame(frame)};
+ requestAnimationFrame(frame);stopRun=()=>{run=false;svg.removeEventListener('pointerdown',dn);svg.removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)}}
+
+function rain(){const box=$('#rain');box.innerHTML=Array.from({length:26},()=>`<span style="left:${Math.random()*100}%;--t:${2.4+Math.random()*1.6}s;--d:${Math.random()*.8}s;--dx:${(Math.random()-.5)*160}px;--r:${(Math.random()-.5)*720}deg"><svg viewBox="-17 -35 34 37" width="26" height="30"><use href="#petal"/></svg></span>`).join('');setTimeout(()=>box.innerHTML='',4800)}
+const resLine=i=>{const r=res[i];return i===0?`${r.time.toFixed(1)} 秒找到・發現 ${r.disc}/3 個聲音${r.hints?`・用了 ${r.hints} 次提示`:''}`:i===1?`接到 ${r.caught} 片花瓣、${r.gold} 朵會說話的花，共 ${r.score} 分`:r.done?`${(25-r.left).toFixed(1)} 秒擂好一缽擂茶`:`擂了 ${r.turns.toFixed(1)} 圈，差一點就完成`};
+function openSheet(){const s=ST[si];$('#shSub').textContent=`${s.sub}・${s.rule}`;$('#shName').textContent=s.name;$('#shRes').textContent=resLine(si);$('#shIntro').textContent=s.intro;$('#shSay').textContent=`「${s.say}」`;$('#shSay').classList.remove('lit');$('#echoMsg').textContent='';$('#next').textContent=si<2?'前往下一站':'回答兩題，看你的旅人分析';$('#sheet').classList.add('on');$('#next').focus({preventScroll:true})}
+$('#playSay').addEventListener('click',()=>{initAudio();motif([587,659,784,659,587,523],.22,.5,.16,'triangle');const q=$('#shSay');q.classList.add('lit');setTimeout(()=>q.classList.remove('lit'),1600);$('#echoMsg').textContent='原型以旋律示意；正式版播放在地耆老的客語錄音。'});
+$('#echo').addEventListener('click',()=>{const m=$('#echoMsg');m.textContent='跟著念：'+ST[si].say;setTimeout(()=>m.textContent='念得好！正式版會錄下你的聲音，放進分析卡寄給朋友。',2600)});
+$('#next').addEventListener('click',()=>{$('#sheet').classList.remove('on');if(si<2)startStation(si+1);else{qa=[];quiz(0)}});
+
+/* 兩題 + 分析 */
+const QZ=[{q:'桐花季的週末，你理想的節奏是？',o:[['天一亮就出門，走完一整條古道','catch'],['睡飽再出門，找間老店坐下來聊天','people'],['等午後光線最美，去拍落花','romance'],['跟著鳥叫聲，走進地圖上沒有的小路','hear']]},
+ {q:'旅行回來，你最想帶走什麼？',o:[['一罐自己擂的擂茶','craft'],['一張滿地五月雪的照片','romance'],['一段在地阿伯講的老故事','people'],['手機裡錄下的山林聲音','hear']]}];
+function quiz(n){show('quiz');$('#qNo').textContent=`最後兩題・${n+1}／2`;$('#qText').textContent=QZ[n].q;const box=$('#qOpts');box.innerHTML='';
+ QZ[n].o.forEach(([t,k])=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{qa[n]=k;n<1?quiz(1):result()};box.appendChild(b)})}
+const DIM=[['hear','聽花力'],['catch','接花力'],['craft','擂茶力'],['people','人情味'],['romance','浪漫值']];
+const TY={
+ hear:{n:'山徑聽風人',s:'耳朵比眼睛先到的慢行派',d:'蟲鳴、鳥叫、風吹過樹梢，都是你的路標。你走得不快，卻總能發現別人錯過的角落。',g:'清晨走一段桐花古道，在伯公前停一下，聽整座山醒來。',m:'romance',w:'他負責拍下五月雪，你負責聽見花開的聲音。'},
+ catch:{n:'追花快手',s:'花一落就接住的行動派',d:'說走就走，看到花瓣飄下來就忍不住伸手。旅程有你，永遠不會冷場。',g:'沿著溪畔步道走一圈，等一陣風，接住整片五月雪。',m:'hear',w:'他會拉住你放慢腳步，帶你聽見錯過的聲音。'},
+ craft:{n:'伙房擂茶職人',s:'做出來才算數的手作派',d:'比起看風景，你更想親手做點什麼。一缽自己擂的擂茶，就是最好的伴手禮。',g:'走進客庄伙房，擂一缽擂茶、做一份粄，把春天帶回家。',m:'people',w:'你負責擂茶，他負責找到願意教你的阿婆。'},
+ people:{n:'庄頭話家常',s:'走到哪都能聊起來的人情派',d:'你的旅行收穫是故事：老伙房的來歷、阿婆教的一句客家話。在地人都喜歡跟你聊天。',g:'到老街坐下來喝杯茶，問問店家門口那棵桐花樹的故事。',m:'craft',w:'你聊出故事，他把故事做成一缽擂茶。'},
+ romance:{n:'五月雪詩人',s:'等一陣風讓花落下的浪漫派',d:'你在等那個瞬間：風一吹，整片桐花一起落下。你的相簿裡，春天最美。',g:'午後到桐花步道，找一段落花鋪滿的石階，慢慢拍、慢慢走。',m:'catch',w:'他會在花落的瞬間衝第一個，幫你搶到最好的角度。'}};
+let shareText='';
+function result(){const[a,b,c]=res,v={
+  hear:clamp(Math.round(100-a.time*2-a.hints*15+a.disc*8),15,100),
+  catch:clamp(Math.round(b.score*3.6),15,100),
+  craft:clamp(Math.round(c.turns/12*80+c.left*1.6),15,100),people:35,romance:35};
+ qa.forEach(k=>v[k]=clamp(v[k]+30,0,100));
+ const top=DIM.map(d=>d[0]).reduce((m,k)=>v[k]>v[m]?k:m,'hear'),t=TY[top],mt=TY[t.m];
+ $('#tName').textContent=t.n;$('#tShort').textContent=t.s;$('#tDesc').textContent=t.d;$('#tGo').textContent=t.g;$('#tMate').textContent=`${mt.n}｜${t.w}`;
+ $('#bars').innerHTML=DIM.map(([k,l])=>`<div class="bar${k===top?' top':''}"><span style="text-align:left">${l}</span><i><b style="width:${v[k]}%"></b></i><span>${v[k]}</span></div>`).join('');
+ $('#tStat').textContent=`找花 ${a.time.toFixed(1)} 秒・接花 ${b.score} 分・擂茶 ${c.done?(25-c.left).toFixed(1)+' 秒完成':c.turns.toFixed(1)+' 圈'}`;
+ $('#saysList').innerHTML=ST.map(s=>`<p>「${s.say}」</p>`).join('');
+ shareText=`我是「${t.n}」——${t.s}！我的最佳桐伴是「${mt.n}」。2027 桐花祭・桐你講，花開有聲：來測你是哪一種桐花旅人，看我們是不是最佳桐伴？`;
+ $('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(shareText);$('#copyMsg').textContent='';$('#routeMsg').hidden=true;show('result')}
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText);$('#copyMsg').textContent='已複製，貼到聊天群組或限動吧。'}catch(e){$('#copyMsg').textContent=shareText}});
+$('#route').addEventListener('click',()=>{$('#routeMsg').hidden=false});
+$('#again').addEventListener('click',()=>{res=[];startStation(0)});
+$('#go').addEventListener('click',()=>{initAudio();res=[];startStation(0)});
+$('#mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:.9;$('#waves').toggleAttribute('hidden',muted);$('#cross').toggleAttribute('hidden',!muted);$('#mute').setAttribute('aria-label',muted?'開啟聲音':'關閉聲音')});
+}
+</script>
+</body>
+</html>
