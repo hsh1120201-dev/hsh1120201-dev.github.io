@@ -87,7 +87,7 @@ table.ed{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;
 
 <div id="app" hidden>
   <div class="bar">
-    <select id="yr"><option value="115">115年</option><option value="116">116年</option><option value="117">117年</option></select>
+    <select id="yr"><option value="116">116年</option><option value="117">117年</option></select>
     <select id="mo"></select>
     <span class="state" id="state"></span>
     <span class="sp"></span>
@@ -113,7 +113,7 @@ table.ed{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;
 </main>
 <script src="/backend/config.js?v=4"></script>
 <script src="/backend/admin.js?v=5"></script>
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
 var MONTHS=monthList(),cur=0,days={},dirty=false,src="";
 var STATUS=["休館","不須值勤","無晚班","待定"];
@@ -128,9 +128,9 @@ if(Admin.on())start();
 function start(){
   $("gate").hidden=true;$("app").hidden=false;
   $("who").textContent=Admin.email();
-  var n=new Date();MONTHS.forEach(function(M,i){if(M.y==n.getFullYear()&&M.m==n.getMonth()+1)cur=i});
-  // 預設打開下個月
-  if(MONTHS[cur+1])cur++;
+  var n=new Date(),k=-1;MONTHS.forEach(function(M,i){if(M.y==n.getFullYear()&&M.m==n.getMonth()+1)k=i});
+  // 預設打開下個月（本月不在清單內就開第一個月）
+  cur=k<0?0:(MONTHS[k+1]?k+1:k);
   $("state").textContent="讀取人員名單…";loadNames().then(function(){drawMonthSel();load();loadRates()});
 }
 function drawMonthSel(){var M=MONTHS[cur];$("yr").value=M.yr;$("mo").innerHTML="";for(var i=1;i<=12;i++)$("mo").innerHTML+='<option value="'+i+'"'+(i==M.m?' selected':'')+'>'+i+'月</option>'}
@@ -220,7 +220,7 @@ $("side").addEventListener("click",function(e){if(e.target.id!="rateBtn")return;
 });
 // 收集近幾個月出現過的人名，方便輸入
 // 收集 115 年 1 月到下個月所有班表出現過的人名，做成下拉選單
-function loadNames(){var n=new Date(),L=MONTHS.filter(function(M){var diff=(M.y-n.getFullYear())*12+M.m-(n.getMonth()+1);return M.yr>=115&&diff<=1});
+function loadNames(){var n=new Date(),L=monthList(true).filter(function(M){var diff=(M.y-n.getFullYear())*12+M.m-(n.getMonth()+1);return M.yr>=115&&diff<=1});
   return Promise.all(L.map(function(M){return loadMonth(M).then(function(m){if(m)Object.keys(monthHours(m,M)).forEach(function(k){if(!/^\d+$/.test(k))_knownNames[k]=1})},function(){})}))}
 
 // ===== 每週固定班 =====

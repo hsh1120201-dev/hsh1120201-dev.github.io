@@ -12,7 +12,8 @@ function parseCSV(t){var rows=[],row=[],f="",q=false;for(var i=0;i<t.length;i++)
 function gviz(sheet){return fetch("https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent(sheet)).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(parseCSV)}
 
 // 月份清單：115年分頁叫「1月」～「12月」；116年起分頁叫「116年1月」…（舊格式），之後建議都用後台
-function monthList(){var L=[];[115,116,117].forEach(function(yr){for(var i=1;i<=12;i++)L.push({yr:yr,m:i,y:yr+1911,label:i+"月",sheet:yr==115?i+"月":yr+"年"+i+"月",check:yr+"年"+i+"月"})});return L}
+// 系統只顯示 116 年起（2026-12-17 H 要求拿掉 115 年顯示，試算表資料不動）；monthList(true) 含 115 年，只用來收集人名
+function monthList(all){var L=[];(all?[115,116,117]:[116,117]).forEach(function(yr){for(var i=1;i<=12;i++)L.push({yr:yr,m:i,y:yr+1911,label:i+"月",sheet:yr==115?i+"月":yr+"年"+i+"月",check:yr+"年"+i+"月"})});return L}
 
 // 舊格式：試算表月曆（早班／晚班區塊，可左右或上下排）
 function parseGrid(rows,check){

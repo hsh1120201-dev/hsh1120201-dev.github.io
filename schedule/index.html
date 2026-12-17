@@ -72,7 +72,7 @@ footer a{color:var(--b)}
 <main>
 <header><h1>基地班表</h1><p class="sub">新竹社會創新基地・早班／晚班值勤</p></header>
 <div class="bar">
-  <select id="yr"><option value="115">115年</option><option value="116">116年</option><option value="117">117年</option></select>
+  <select id="yr"><option value="116">116年</option><option value="117">117年</option></select>
   <div class="tabs" id="tabs"></div>
   <label>只看 <select id="who"><option value="">全部人員</option></select></label>
 </div>
@@ -92,7 +92,7 @@ footer a{color:var(--b)}
 </main>
 <script src="/backend/config.js?v=4"></script>
 <script src="/backend/admin.js?v=5"></script>
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
 var MONTHS=monthList(),cur=0,RATES={},ALL=false,ME="";
 // 薪水：管理員（後台 Google 登入）看全部；其他人輸入姓名＋密碼只看自己
@@ -160,11 +160,11 @@ function render(){
   });
 }
 function drawTabs(){var yr=MONTHS[cur].yr;$("yr").value=yr;$("tabs").innerHTML=MONTHS.map(function(M,i){return M.yr==yr?'<button type="button" data-i="'+i+'">'+M.label+'</button>':""}).join("")}
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=+b.dataset.i;try{localStorage.setItem("sched-month3",cur)}catch(_){}render()});
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=+b.dataset.i;try{localStorage.setItem("sched-month4",cur)}catch(_){}render()});
 $("yr").addEventListener("change",function(){var yr=+this.value,m=MONTHS[cur].m;MONTHS.forEach(function(M,i){if(M.yr==yr&&M.m==m)cur=i});drawTabs();render()});
 $("who").addEventListener("change",render);
 (function(){var n=new Date(),k=-1;MONTHS.forEach(function(M,i){if(M.y==n.getFullYear()&&M.m==n.getMonth()+1)k=i});
-  try{var s=localStorage.getItem("sched-month3");if(s!==null&&MONTHS[+s])k=+s}catch(_){}
+  try{var s=localStorage.getItem("sched-month4");if(s!==null&&MONTHS[+s])k=+s}catch(_){}
   cur=k>=0?k:0})();
 drawTabs();render();initPay();
 </script>

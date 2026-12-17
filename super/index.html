@@ -78,7 +78,7 @@ a{color:var(--b)}
 <p class="hint" style="text-align:center;margin-top:2em">本頁僅供內部使用，請勿對外分享</p>
 </main>
 <script src="/backend/config.js?v=4"></script>
-<script src="/schedule/common.js?v=9"></script>
+<script src="/schedule/common.js?v=10"></script>
 <script>
 function $(id){return document.getElementById(id)}
 function sapi(body,p){return superCall(body,p)}
@@ -95,7 +95,7 @@ function loadRates(){$("rates").innerHTML='<tr><td class="hint" colspan="3">讀�
   Promise.all([sapi({action:"rates"}),collectNames()]).then(function(r){RATES=r[0].rates||{};PWS=r[0].pws||{};
     Object.keys(RATES).concat(Object.keys(PWS)).forEach(function(k){if(k!="預設")NAMES[k]=1});drawRates()},function(e){msg("rmsg",e.message)})}
 // 從 115 年起到下個月的班表收集人名
-function collectNames(){var n=new Date(),L=monthList().filter(function(M){var d=(M.y-n.getFullYear())*12+M.m-(n.getMonth()+1);return M.yr>=115&&d<=1});
+function collectNames(){var n=new Date(),L=monthList(true).filter(function(M){var d=(M.y-n.getFullYear())*12+M.m-(n.getMonth()+1);return M.yr>=115&&d<=1});
   return Promise.all(L.map(function(M){return loadMonth(M).then(function(m){if(m)Object.keys(monthHours(m,M)).forEach(function(k){NAMES[k]=1})},function(){})}))}
 function drawRates(){
   $("defRate").value=RATES["預設"]||196;$("defPw").value=PWS["預設"]||"";
